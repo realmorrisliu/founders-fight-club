@@ -31,4 +31,5 @@ Preconditions:
 - Pause is an edge. Holding the button does not toggle every frame. Release it, then press it again to resume.
 - The driver writes the state line before `Match._process`. Resume clears `paused` on frame 18. The clock moves on frame 19.
 - Restart reloads the match scene. Scripted setup positions from `--setup-p1-x` are not reapplied. The new round uses the scene defaults.
+- In story, restart sets the story round index to 0 before the reload. A later rival returns as the first opponent.
 - The pause panel is visible in a `--render xvfb` screenshot. `--render headless` does not write that PNG.
