@@ -1,6 +1,6 @@
 # Ring-out
 
-Leaving the blast zone spends one stock and respawns that fighter. The last stock ends the match.
+Leaving the blast zone spends one stock. A fighter who still has a stock respawns at the spawn point. The last stock ends the match and leaves that fighter outside.
 
 ## Sub-features
 
@@ -20,7 +20,7 @@ Preconditions:
 - `scripts/driver/examples/walk-right.json` holds `move_right` for P2 from frame 0.
 
 - **Spend one stock.** Run `bash scripts/ffc.sh run --seed 3 --mode local --frames 140 --p2-control script --input scripts/driver/examples/walk-right.json --out /tmp/ffc-ring.jsonl`. P2 `x` passes 950 while stocks are still 3. The next frame has stocks 2 and P2 `x` back near 570. `phase` stays `fight`.
-- **Last stock.** Run `bash scripts/ffc.sh run --seed 3 --mode local --stocks 1 --frames 140 --p2-control script --input scripts/driver/examples/walk-right.json --out /tmp/ffc-ring-last.jsonl`. The ending frame has `phase` `ended`, `winner` `p1_win`, and P2 `stocks` 0.
+- **Last stock.** Run `bash scripts/ffc.sh run --seed 3 --mode local --stocks 1 --frames 140 --p2-control script --input scripts/driver/examples/walk-right.json --out /tmp/ffc-ring-last.jsonl`. The ending frame has `phase` `ended`, `winner` `p1_win`, and P2 `stocks` 0. P2 `x` stays past 950.
 
 ## Gotchas
 

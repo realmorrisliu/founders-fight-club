@@ -60,6 +60,8 @@ Modes:
 - `story` loads `scenes/Story.tscn`. P2 is the CPU rival from the story roster.
 - `training` loads `scenes/Training.tscn`. The timer is off. P2 is a training dummy, not the story CPU.
 
+Pass `--character-style pixel` on `run` or `replay` to draw the flat pixel stage for that process. Leave the flag off for the default 3D picture. The driver trims that value and lowercases it, so `PIXEL` is accepted. A different word exits 1 and prints `character_style must be pixel`. The state log does not record the style.
+
 Menu clicks, in order, on a fresh profile:
 
 ```bash
@@ -81,6 +83,7 @@ Write proof outside `.ffc-home/`. The harness deletes only that disposable home.
 - Quote the frame numbers and those fields. A green unit test is not a substitute for the log.
 - Menu proof is the JSON from `ui`. It must include the button text before and after each press, the scene name, `match_mode`, and `p2_is_ai` when a match loaded.
 - Screenshots need a virtual display. `--render headless` does not write PNGs. Use `--render xvfb --screenshots 20,112 --screenshot-dir <dir>`.
+- The default PNG is the 3D stage. `--character-style pixel` replaces that picture with the flat pixel stage. Compare the PNG, not the state-log hash.
 - Setup percent must be from 0 to 100. `--setup-p2-percent 150` exits 1 with `setup percent must be from 0 to 100`. A real hit still stops at 0 hp, so play cannot pass 100%. A fighter already at 0 hp ignores further hits.
 
 ## Cleanup
