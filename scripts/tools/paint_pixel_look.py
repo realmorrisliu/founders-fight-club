@@ -270,6 +270,7 @@ def pose(
 	root=0,
 	wince=False,
 	tuck=0,
+	head_roll=0,
 ):
 	return {
 		"bob": bob,
@@ -299,6 +300,7 @@ def pose(
 		"root": root,
 		"wince": wince,
 		"tuck": tuck,
+		"head_roll": head_roll,
 	}
 
 
@@ -406,13 +408,13 @@ KO = [
 
 ELON_KO = [
 	pose(lift=30, lean=-10, hem=8, neck=32, front_thigh=160, front_knee=12, back_thigh=-162, back_knee=10, front_upper=-16, back_upper=20, arm=8),
-	pose(bob=22, lean=6, hem=8, neck=8, front_thigh=110, front_knee=130, back_thigh=70, back_knee=120, front_upper=30, front_bend=90, back_upper=-10, back_bend=70, arm=8),
+	pose(bob=22, lean=6, hem=8, neck=8, front_thigh=110, front_knee=130, back_thigh=70, back_knee=120, front_upper=30, front_bend=90, back_upper=-10, back_bend=70, arm=8, head_roll=90),
 ]
 
 # Steve keeps the legs-out launch. His collapse is the low slab pose. Elon keeps the upright heap.
 STEVE_KO = [
 	KO[0],
-	pose(bob=30, lean=90, neck=6, front_thigh=100, front_knee=10, back_thigh=80, back_knee=10, front_upper=20, front_bend=40, back_upper=-10, back_bend=40, arm=8),
+	pose(bob=30, lean=90, neck=6, front_thigh=100, front_knee=10, back_thigh=80, back_knee=10, front_upper=20, front_bend=40, back_upper=-10, back_bend=40, arm=8, head_roll=-90),
 ]
 
 
@@ -837,6 +839,63 @@ def _draw_arc(canvas, shoulder):
 	canvas.set(sx + 4, sy + 6, LENS)
 
 
+def _paint_head(canvas, head, kind, frame_pose, front_shoulder, back_shoulder, elon):
+	canvas.paint(shade(polygon_mask(_head_points(head[0], head[1], kind)), SKIN))
+	neck_top = (head[0] - 1, head[1] + 7)
+	neck_mask = capsule_mask(neck_top[0], neck_top[1], (front_shoulder[0] + back_shoulder[0]) * 0.5, front_shoulder[1], 3.3)
+	canvas.paint(shade(neck_mask, TURTLE if not elon else SKIN))
+	if not elon:
+		for x, y in neck_mask:
+			if y < head[1] + 10:
+				canvas.set(x, y, TURTLE[1] if (x + y) % 2 == 0 else TURTLE[0])
+	canvas.paint(shade(polygon_mask(_hair_points(head[0], head[1], kind)), HAIR_ELON if elon else HAIR_STEVE))
+	if elon:
+		for dx, dy in ((-1, -18), (2, -17), (6, -14), (-10, -12)):
+			canvas.set(head[0] + dx, head[1] + dy, HAIR_ELON[2])
+	_draw_face(canvas, head[0], head[1], kind)
+	if frame_pose["wince"]:
+		_draw_wince(canvas, head[0], head[1], kind)
+
+
+def _roll_pixels(pixels, cx, cy, degrees):
+	# Quarter turns only, so the 5x4 eye and the glasses map onto themselves.
+	if int(degrees) % 90 != 0:
+		raise SystemExit("head roll must be a quarter turn")
+	quarter = (int(degrees) // 90) % 4
+	icx = int(round(cx))
+	icy = int(round(cy))
+	rolled = {}
+	for (x, y), color in pixels.items():
+		dx = x - icx
+		dy = y - icy
+		for _step in range(quarter):
+			dx, dy = -dy, dx
+		rolled[(icx + dx, icy + dy)] = color
+	return rolled
+
+
+def _seat_delta(pixels):
+	if not pixels:
+		return 0, 0
+	xs = [point[0] for point in pixels]
+	ys = [point[1] for point in pixels]
+	min_x, max_x = min(xs), max(xs)
+	min_y, max_y = min(ys), max(ys)
+	if max_x - min_x >= W or max_y - min_y >= H:
+		return 0, 0
+	dx = 0
+	dy = 0
+	if min_x < 0:
+		dx = -min_x
+	elif max_x >= W:
+		dx = W - 1 - max_x
+	if min_y < 0:
+		dy = -min_y
+	elif max_y >= H:
+		dy = H - 1 - max_y
+	return dx, dy
+
+
 def paint_frame(kind, frame_pose):
 	canvas = Canvas()
 	elon = kind == ELON
@@ -902,21 +961,34 @@ def paint_frame(kind, frame_pose):
 	if not elon and abs(frame_pose["front_upper"]) < 16 and abs(frame_pose["lean"]) < 4:
 		_draw_arc(canvas, front_shoulder)
 
-	canvas.paint(shade(polygon_mask(_head_points(head[0], head[1], kind)), SKIN))
-	neck_top = (head[0] - 1, head[1] + 7)
-	neck_mask = capsule_mask(neck_top[0], neck_top[1], (front_shoulder[0] + back_shoulder[0]) * 0.5, front_shoulder[1], 3.3)
-	canvas.paint(shade(neck_mask, TURTLE if not elon else SKIN))
-	if not elon:
-		for x, y in neck_mask:
-			if y < head[1] + 10:
-				canvas.set(x, y, TURTLE[1] if (x + y) % 2 == 0 else TURTLE[0])
-	canvas.paint(shade(polygon_mask(_hair_points(head[0], head[1], kind)), HAIR_ELON if elon else HAIR_STEVE))
-	if elon:
-		for dx, dy in ((-1, -18), (2, -17), (6, -14), (-10, -12)):
-			canvas.set(head[0] + dx, head[1] + dy, HAIR_ELON[2])
-	_draw_face(canvas, head[0], head[1], kind)
-	if frame_pose["wince"]:
-		_draw_wince(canvas, head[0], head[1], kind)
+	head_canvas = Canvas()
+	_paint_head(head_canvas, head, kind, frame_pose, front_shoulder, back_shoulder, elon)
+	roll = int(frame_pose["head_roll"])
+	if roll == 0:
+		for point, color in head_canvas.pixels.items():
+			canvas.pixels[point] = color
+	elif frame_pose["punch"] or frame_pose["wince"]:
+		raise SystemExit("head roll stays on the lying KO frame")
+	else:
+		# Seat from the unrotated sprite so the slab does not slide. Then turn the same head pixels.
+		union = dict(canvas.pixels)
+		union.update(head_canvas.pixels)
+		dx, dy = _seat_delta(union)
+		if dx or dy:
+			canvas.pixels = {(x + dx, y + dy): color for (x, y), color in canvas.pixels.items()}
+		for (x, y), color in _roll_pixels(head_canvas.pixels, head[0], head[1], roll).items():
+			canvas.pixels[(x + dx, y + dy)] = color
+		# The seated slab stays put. A quarter-turn can leave one skin pixel past the cell.
+		kept = {}
+		for (x, y), color in canvas.pixels.items():
+			if x < 0 or y < 0 or x >= W or y >= H:
+				if color not in SKIN:
+					raise SystemExit("head roll moved the face off the canvas")
+				continue
+			kept[(x, y)] = color
+		canvas.pixels = kept
+		_rim(canvas)
+		return canvas
 	if frame_pose["punch"]:
 		reach = frame_pose["reach"]
 		if reach is None:
