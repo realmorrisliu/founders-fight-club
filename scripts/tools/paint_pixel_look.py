@@ -388,10 +388,10 @@ ELON_KO = [
 	pose(bob=22, lean=6, hem=8, neck=8, front_thigh=110, front_knee=130, back_thigh=70, back_knee=120, front_upper=30, front_bend=90, back_upper=-10, back_bend=70, arm=8),
 ]
 
-# Steve keeps the legs-out launch. The collapse is his own heap, same idea as Elon's.
+# Steve keeps the legs-out launch. The collapse lies on the slab. The shared crouch stays upright.
 STEVE_KO = [
 	KO[0],
-	pose(bob=22, lean=6, neck=8, front_thigh=110, front_knee=130, back_thigh=70, back_knee=120, front_upper=30, front_bend=90, back_upper=-10, back_bend=70, arm=8),
+	pose(bob=30, lean=90, neck=6, front_thigh=100, front_knee=10, back_thigh=80, back_knee=10, front_upper=20, front_bend=40, back_upper=-10, back_bend=40, arm=8),
 ]
 
 
@@ -584,24 +584,32 @@ def _draw_face(canvas, cx, cy, kind):
 	cx = int(round(cx))
 	cy = int(round(cy))
 	if kind == ELON:
-		# Brow and hairline sit above a large eye so the face reads at match zoom.
-		for x in range(cx + 3, cx + 13):
-			canvas.set(x, cy - 10, HAIR_ELON[0])
-			canvas.set(x, cy - 9, HAIR_ELON[1])
-		for y in range(cy - 8, cy - 3):
-			for x in range(cx + 4, cx + 12):
-				canvas.set(x, y, SCLERA)
-		for y in range(cy - 7, cy - 4):
-			for x in range(cx + 6, cx + 10):
-				canvas.set(x, y, SKIN[0])
-		canvas.set(cx + 7, cy - 6, INK)
-		canvas.set(cx + 8, cy - 6, INK)
-		canvas.set(cx + 7, cy - 5, INK)
-		canvas.set(cx + 5, cy - 7, LENS_HOT)
-		canvas.set(cx + 6, cy + 4, INK)
-		canvas.set(cx + 7, cy + 4, INK)
-		canvas.set(cx + 8, cy + 4, MOUTH)
-		canvas.set(cx + 11, cy + 5, SKIN[0])
+		# Match one Steve lens. The old 8x5 sclera sat on the hairline and read as a sticker.
+		iris = rgb("#8a4038")
+		for x in range(cx + 4, cx + 10):
+			canvas.set(x, cy - 6, HAIR_ELON[0])
+		for x in range(cx + 6, cx + 9):
+			canvas.set(x, cy - 5, INK)
+		for x in range(cx + 5, cx + 10):
+			canvas.set(x, cy - 4, INK)
+		for x in range(cx + 6, cx + 9):
+			canvas.set(x, cy - 3, SCLERA)
+		canvas.set(cx + 6, cy - 2, SCLERA)
+		canvas.set(cx + 7, cy - 2, iris)
+		canvas.set(cx + 8, cy - 2, SCLERA)
+		canvas.set(cx + 6, cy - 1, SCLERA)
+		canvas.set(cx + 7, cy - 1, INK)
+		canvas.set(cx + 8, cy - 1, SCLERA)
+		canvas.set(cx + 6, cy - 3, LENS_HOT)
+		for x in range(cx + 6, cx + 9):
+			canvas.set(x, cy, SKIN[0])
+		canvas.set(cx + 4, cy + 2, SKIN[3])
+		canvas.set(cx + 11, cy + 1, SKIN[2])
+		canvas.set(cx + 6, cy + 5, INK)
+		canvas.set(cx + 7, cy + 5, MOUTH)
+		canvas.set(cx + 8, cy + 5, INK)
+		for x in range(cx + 6, cx + 9):
+			canvas.set(x, cy + 7, SKIN[0])
 		return
 	x0 = cx + 2
 	y0 = cy - 7
