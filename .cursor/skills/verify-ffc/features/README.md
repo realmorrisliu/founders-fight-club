@@ -6,7 +6,7 @@ This directory is the maintained source for verifying player-facing behavior. Re
 
 - Run from the repo root.
 - `bash scripts/ffc.sh doctor` prints `godot=4.5.1` and `ok=1`.
-- Each `ffc.sh` process gets a new `HOME` under `.ffc-home/`. That profile is fresh when `XDG_DATA_HOME` is unset or is not an absolute path. Godot keeps the control preset at `user://settings.cfg`. An absolute `XDG_DATA_HOME` keeps that preset across homes. A fresh profile shows the first-launch control overlay and disables Local VS, Versus CPU, Easy, Normal, Hard, Story (Auto Rival), and Training Mode until Modern or Classic is chosen.
+- Each `ffc.sh` process gets a new `HOME` under `.ffc-home/`. That profile is fresh when `XDG_DATA_HOME` is unset or is not an absolute path. Godot keeps the control preset at `user://settings.cfg`. An absolute `XDG_DATA_HOME` keeps that preset across homes. A fresh profile shows the first-launch control overlay and disables Local VS, Versus CPU, Easy, Normal, Hard, Story (Auto Rival), Training Mode, and Guided Start until Modern or Classic is chosen.
 - Button text quoted in the feature files is the English copy in `i18n/en.tres`. Locales `zh`, `zh_CN`, and `zh_TW` use `i18n/zh.tres`. `scripts/Menu.gd` leaves a locale that begins with `en` or `zh` unchanged. A name such as `zho` still shows the English source strings.
 - Pass `--out` and `--screenshot-dir` outside `.ffc-home/`. Cleanup deletes the home and leaves those files.
 - The only stage id is `grand_arena`.
@@ -18,7 +18,7 @@ This directory is the maintained source for verifying player-facing behavior. Re
 - Menu presses go through `bash scripts/ffc.sh ui --press ...`.
 - Match inputs go through `bash scripts/ffc.sh run` or `replay` and a JSON input file.
 - Do not call a disabled menu button a successful entry. The command exits 1 and names the button.
-- A match screenshot is the 3D picture from `scripts/picture/StagePicture.gd`. The state log stays 2D pixels on `Node2D` fighters. The stage id stays `grand_arena`. HUD and the screen flash stay canvas layers. Impact sparks and other sprites parented to the match, including projectiles, are drawn on the stage. The fighter aura and the ground-shadow ellipse are not. There is no look switch. Headless hashes do not prove the picture. `--render xvfb` does, and only while `StagePicture/Camera` is current.
+- A match screenshot is the 3D picture from `scripts/picture/StagePicture.gd`. The state log stays 2D pixels on `Node2D` fighters. The stage id stays `grand_arena`. HUD and the screen flash stay canvas layers. Impact sparks and other sprites parented to the match, including projectiles, are drawn on the stage. The fighter aura and the ground-shadow ellipse are not. The default picture is that 3D stage. `--character-style pixel` frees `StagePicture` and draws the flat pixel stage instead. The state log does not record the style. The driver trims that value and lowercases it, so `PIXEL` is accepted. A different word exits 1 and prints `character_style must be pixel`. Headless hashes do not prove the picture. `--render xvfb` writes the PNG. On the default path the 3D picture is current only while `StagePicture/Camera` is current.
 
 ## Proof and skip reporting
 

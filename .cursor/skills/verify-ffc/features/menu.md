@@ -12,7 +12,7 @@ The menu picks a control style, then a route. A fresh profile asks for Modern or
 
 - Launch the game. The first screen that accepts a click is the control overlay: Modern or Classic.
 - Then choose a route. The route buttons are Story (Auto Rival), Local VS, Versus CPU, and Training Mode, in that order, plus Guided Start (Recommended). Easy, Normal, and Hard choose the Versus CPU difficulty.
-- A fresh profile disables Local VS, Versus CPU, Easy, Normal, Hard, Story (Auto Rival), and Training Mode until Modern or Classic is chosen.
+- A fresh profile disables Local VS, Versus CPU, Easy, Normal, Hard, Story (Auto Rival), Training Mode, and Guided Start until Modern or Classic is chosen.
 - Choose Advanced Setup, then Control Style, to switch Modern and Classic.
 
 ## Driving it with ffc.sh
