@@ -370,11 +370,11 @@ FALL = [
 	pose(lift=30, lean=-4, hem=8, neck=32, front_thigh=168, front_knee=14, back_thigh=-168, back_knee=-12, front_upper=-8, back_upper=10, arm=8),
 ]
 
-# One knee and one hand on the floor, chest up. Not the KO heap.
+# Every frame stays on one knee. The clip does not loop, so the match holds the last frame.
 GETUP = [
-	pose(bob=12, lean=-14, neck=34, hem=12, front_thigh=88, front_knee=86, back_thigh=150, back_knee=30, front_upper=18, front_bend=8, back_upper=-16, arm=12),
-	pose(bob=4, lean=-6, neck=34, hem=18, front_thigh=48, front_knee=24, back_thigh=10, back_knee=16, front_upper=20, front_bend=10, back_upper=-8, arm=11),
-	pose(bob=1, lean=2, neck=36, front_thigh=10, front_knee=8, back_thigh=-4, front_upper=14, front_bend=12, back_upper=-8),
+	pose(bob=14, lean=-12, neck=34, hem=12, front_thigh=90, front_knee=88, back_thigh=150, back_knee=30, front_upper=16, front_bend=6, back_upper=-14, arm=12),
+	pose(bob=12, lean=-12, neck=34, hem=12, front_thigh=88, front_knee=86, back_thigh=150, back_knee=30, front_upper=16, front_bend=6, back_upper=-14, arm=12),
+	pose(bob=10, lean=-12, neck=34, hem=12, front_thigh=88, front_knee=86, back_thigh=148, back_knee=28, front_upper=14, front_bend=6, back_upper=-12, arm=12),
 ]
 
 # Steve's launch. Elon uses ELON_KO so the coat does not turn the same pose into a lunge.
@@ -386,6 +386,12 @@ KO = [
 ELON_KO = [
 	pose(lift=30, lean=-10, hem=8, neck=32, front_thigh=160, front_knee=12, back_thigh=-162, back_knee=10, front_upper=-16, back_upper=20, arm=8),
 	pose(bob=22, lean=6, hem=8, neck=8, front_thigh=110, front_knee=130, back_thigh=70, back_knee=120, front_upper=30, front_bend=90, back_upper=-10, back_bend=70, arm=8),
+]
+
+# Steve keeps the legs-out launch. The collapse is his own heap, same idea as Elon's.
+STEVE_KO = [
+	KO[0],
+	pose(bob=22, lean=6, neck=8, front_thigh=110, front_knee=130, back_thigh=70, back_knee=120, front_upper=30, front_bend=90, back_upper=-10, back_bend=70, arm=8),
 ]
 
 
@@ -468,12 +474,12 @@ def _draw_arm(canvas, shoulder, upper_deg, bend_deg, sleeve, skin, fist, upper_l
 def _draw_mitt(canvas, hx, hy, facing, skin):
 	# Ink sits in the knuckle gaps. An empty gap gets a rim pixel and the hand reads as one block.
 	pattern = (
-		"KKIKKIKK",
-		"KKIKKIKK",
-		"IKKKKKKI",
-		"ISSSSSSI",
-		"ISSSSST.",
-		".ISSSSI.",
+		"KKIIKKIIKK",
+		"KKIIKKIIKK",
+		"IIKKKKKKII",
+		"ISSSSSSSSI",
+		"ISSSSSSSST",
+		".ISSSSSSI.",
 	)
 	width = len(pattern[0])
 	height = len(pattern)
@@ -578,21 +584,24 @@ def _draw_face(canvas, cx, cy, kind):
 	cx = int(round(cx))
 	cy = int(round(cy))
 	if kind == ELON:
-		for x in range(cx + 6, cx + 12):
-			canvas.set(x, cy - 8, HAIR_ELON[0])
-		for y in range(cy - 7, cy - 4):
-			for x in range(cx + 7, cx + 12):
+		# Brow and hairline sit above a large eye so the face reads at match zoom.
+		for x in range(cx + 3, cx + 13):
+			canvas.set(x, cy - 10, HAIR_ELON[0])
+			canvas.set(x, cy - 9, HAIR_ELON[1])
+		for y in range(cy - 8, cy - 3):
+			for x in range(cx + 4, cx + 12):
 				canvas.set(x, y, SCLERA)
-		canvas.set(cx + 9, cy - 6, SKIN[0])
-		canvas.set(cx + 10, cy - 6, INK)
-		canvas.set(cx + 9, cy - 5, SKIN[0])
-		canvas.set(cx + 10, cy - 5, INK)
-		canvas.set(cx + 8, cy - 7, LENS_HOT)
-		canvas.set(cx + 12, cy - 3, SKIN[0])
-		canvas.set(cx + 12, cy - 2, SKIN[0])
-		canvas.set(cx + 8, cy + 2, MOUTH)
-		canvas.set(cx + 9, cy + 2, MOUTH)
-		canvas.set(cx + 10, cy + 2, LIP)
+		for y in range(cy - 7, cy - 4):
+			for x in range(cx + 6, cx + 10):
+				canvas.set(x, y, SKIN[0])
+		canvas.set(cx + 7, cy - 6, INK)
+		canvas.set(cx + 8, cy - 6, INK)
+		canvas.set(cx + 7, cy - 5, INK)
+		canvas.set(cx + 5, cy - 7, LENS_HOT)
+		canvas.set(cx + 6, cy + 4, INK)
+		canvas.set(cx + 7, cy + 4, INK)
+		canvas.set(cx + 8, cy + 4, MOUTH)
+		canvas.set(cx + 11, cy + 5, SKIN[0])
 		return
 	x0 = cx + 2
 	y0 = cy - 7
@@ -812,6 +821,10 @@ ELON_POSES = {
 	"ko": ELON_KO,
 }
 
+STEVE_POSES = {
+	"ko": STEVE_KO,
+}
+
 
 def main():
 	import argparse
@@ -823,8 +836,9 @@ def main():
 	frames = []
 	for kind in (ELON, STEVE):
 		for clip_name, clip in CLIPS.items():
-			if kind == ELON and clip_name in ELON_POSES:
-				clip = ELON_POSES[clip_name]
+			overrides = ELON_POSES if kind == ELON else STEVE_POSES
+			if clip_name in overrides:
+				clip = overrides[clip_name]
 			for index, frame_pose in enumerate(clip):
 				canvas = paint_frame(kind, frame_pose)
 				missed = [
