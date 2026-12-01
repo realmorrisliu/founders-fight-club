@@ -2,7 +2,7 @@
 
 Review prototype for Elon Mvsk and Steve Jobz. One shared pixel-art language on a flat side-view stage. It is off unless `--character-style pixel` is set. F8 toggles the fighter sheets for every fighter. The stage stays the flat pixel stage for that match. The default path keeps the Look B presentation.
 
-Canvas is **48×96**. That is an even 2× of the 24×48 fighter contract. `CharacterLook.SCALE_MULTIPLIER` is `0.5`, so a 96px frame at half of `VISUAL_BASE_SCALE` keeps the same on-stage height as a 48px frame. Feet sit on the bottom pixel row.
+Canvas is **48×96**. `CharacterLook.SCALE_MULTIPLIER` is `0.85`. That is draw scale only. Hurtboxes, collision, and movement stay on the body size. The larger draw scale is there so the eyes read at match zoom. Feet sit on the bottom pixel row.
 
 Authored clips are idle, walk, light, heavy, special, jump, hit, throw, block, hit_light, hit_heavy, fall, getup, and ko. A clip that is not in that list is still nearest-scaled up to this canvas.
 

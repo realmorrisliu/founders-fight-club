@@ -4474,9 +4474,9 @@ func _test_pixel_character_look() -> void:
 			var wired_idle := elon_visual.sprite_frames.get_frame_texture("idle", 0)
 			var wired_jump := elon_visual.sprite_frames.get_frame_texture("jump", 0)
 			_assert_true(_texture_bytes(wired_idle) != _texture_bytes(wired_jump), "wired elon jump is not idle")
-			_assert_true(elon_visual.scale.y > 1.0 and elon_visual.scale.y < 1.8, "pixel look uses the half-size stage scale")
+			_assert_true(elon_visual.scale.y > 2.0 and elon_visual.scale.y < 2.4, "pixel look draws the face large enough to read")
 		var steve_visual := p2.get_node_or_null("Visual") as AnimatedSprite2D
-		_assert_true(steve_visual != null and steve_visual.scale.y > 1.0 and steve_visual.scale.y < 1.8, "steve keeps the half-size stage scale")
+		_assert_true(steve_visual != null and steve_visual.scale.y > 2.0 and steve_visual.scale.y < 2.4, "steve uses the same readable pixel scale")
 		p1.call("_unhandled_input", _f8_key())
 		_assert_true(_idle_width(p1) == 24 and _idle_width(p2) == 24, "the next F8 restores both founders")
 		session.set_value(keys.CHARACTER_STYLE, "pixel")

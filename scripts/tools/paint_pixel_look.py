@@ -39,9 +39,13 @@ LENS = rgb("#8DD7FF")
 LENS_HOT = rgb("#f4fbff")
 FRAME = rgb("#121216")
 PUPIL = rgb("#1a1210")
+INK = rgb("#120c0a")
+SCLERA = rgb("#fff8f2")
+MOUTH = rgb("#7a2430")
+LIP = rgb("#f0b0a8")
 FACE = {rgb("#8a4038"), rgb("#e0a098"), rgb("#c08078")}
 # Shoe white matches Steve's hair highlights, so the guard uses the darker hair steps.
-KEPT = set(SKIN) | set(ROCKET) | set(HAIR_ELON) | {HAIR_STEVE[0], HAIR_STEVE[1], FRAME, PUPIL, LENS, LENS_HOT} | FACE
+KEPT = set(SKIN) | set(ROCKET) | set(HAIR_ELON) | {HAIR_STEVE[0], HAIR_STEVE[1], FRAME, PUPIL, LENS, LENS_HOT, INK, SCLERA, MOUTH, LIP} | FACE
 
 
 class Canvas:
@@ -256,6 +260,8 @@ def pose(
 	head_extra=0,
 	rocket=0,
 	arm=19,
+	lift=0,
+	neck=36,
 ):
 	return {
 		"bob": bob,
@@ -275,6 +281,8 @@ def pose(
 		"head_extra": head_extra,
 		"rocket": rocket,
 		"arm": arm,
+		"lift": lift,
+		"neck": neck,
 	}
 
 
@@ -297,10 +305,10 @@ WALK = [
 
 # Cock the fist, jab, hold the extension, then recover. The arm changes shape on every frame.
 LIGHT = [
-	pose(bob=1, lean=-8, sway=-1, front_upper=-72, front_bend=48, back_upper=16, back_bend=10, front_thigh=8, back_thigh=-6, fist=True, arm=16),
-	pose(bob=-1, lean=14, sway=-3, front_upper=78, front_bend=4, back_upper=-48, back_bend=-8, front_thigh=16, front_knee=6, fist=True, arm=26),
-	pose(bob=0, lean=8, sway=-1, front_upper=70, front_bend=10, back_upper=-22, back_bend=-6, fist=True, arm=22),
-	pose(bob=0, lean=0, sway=0, front_upper=18, front_bend=26, back_upper=-10, back_bend=-8, fist=False),
+	pose(bob=1, lean=-6, sway=-1, front_upper=-55, front_bend=70, back_upper=18, back_bend=8, front_thigh=8, back_thigh=-6, fist=True, arm=14),
+	pose(bob=-1, lean=10, sway=-2, front_upper=84, front_bend=0, back_upper=-40, back_bend=-8, front_thigh=14, front_knee=4, fist=True, arm=28),
+	pose(bob=0, lean=6, sway=-1, front_upper=78, front_bend=4, back_upper=-20, back_bend=-4, fist=True, arm=24),
+	pose(bob=0, lean=0, sway=0, front_upper=16, front_bend=22, back_upper=-8, back_bend=-6, fist=False),
 ]
 
 JUMP = [
@@ -329,42 +337,42 @@ SPECIAL = [
 ]
 
 THROW = [
-	pose(bob=0, lean=6, front_upper=72, front_bend=8, back_upper=48, back_bend=6, front_thigh=14, back_thigh=-6, fist=True, back_fist=True),
-	pose(bob=-1, lean=2, front_upper=36, front_bend=46, back_upper=28, back_bend=40, front_thigh=10, fist=True, back_fist=True),
-	pose(bob=1, lean=-12, front_upper=-18, front_bend=62, back_upper=-8, back_bend=48, front_thigh=8, back_thigh=-10, fist=True, back_fist=True),
-	pose(bob=0, lean=-2, front_upper=16, front_bend=22, back_upper=-14, back_bend=-8),
+	pose(bob=0, lean=8, front_upper=46, front_bend=58, back_upper=40, back_bend=52, front_thigh=12, back_thigh=-4, fist=True, back_fist=True, arm=14),
+	pose(bob=-2, lean=4, front_upper=28, front_bend=72, back_upper=22, back_bend=64, front_thigh=8, fist=True, back_fist=True, arm=13),
+	pose(bob=-3, lean=-4, front_upper=-18, front_bend=64, back_upper=-24, back_bend=58, front_thigh=6, fist=True, back_fist=True, arm=14),
+	pose(bob=0, lean=0, front_upper=12, front_bend=20, back_upper=-10, back_bend=-8),
 ]
 
 BLOCK = [
-	pose(bob=0, lean=-4, front_upper=-58, front_bend=72, back_upper=-74, back_bend=64, front_thigh=8, back_thigh=-4, fist=True, back_fist=True),
-	pose(bob=0, lean=-6, front_upper=-58, front_bend=70, back_upper=-70, back_bend=62, front_thigh=10, front_knee=8, fist=True, back_fist=True),
+	pose(bob=3, lean=-6, front_upper=-78, front_bend=92, back_upper=-96, back_bend=88, front_thigh=18, front_knee=26, back_thigh=8, back_knee=18, fist=True, back_fist=True, arm=13),
+	pose(bob=5, lean=-8, front_upper=-86, front_bend=96, back_upper=-100, back_bend=92, front_thigh=22, front_knee=32, back_thigh=10, back_knee=22, fist=True, back_fist=True, arm=13),
 ]
 
 HIT_LIGHT = [
-	pose(bob=0, lean=-8, sway=1, front_upper=-12, front_bend=22, back_upper=-22, back_bend=-6, front_thigh=6, back_thigh=-6, head_extra=1),
-	pose(bob=1, lean=-6, sway=1, front_upper=8, front_bend=18, back_upper=-14, head_extra=0),
+	pose(lift=2, lean=-8, sway=1, front_upper=-28, front_bend=16, back_upper=-40, back_bend=-8, front_thigh=18, front_knee=8, back_thigh=-14, head_extra=1),
+	pose(bob=1, lean=-4, front_upper=6, front_bend=14, back_upper=-12, front_thigh=8, back_thigh=-4),
 ]
 
 HIT_HEAVY = [
-	pose(bob=1, lean=-14, sway=2, front_upper=-6, front_bend=24, back_upper=-36, back_bend=-10, front_thigh=10, back_thigh=-10, head_extra=1),
-	pose(bob=2, lean=-10, sway=1, front_upper=8, front_bend=16, back_upper=-22, back_bend=-6, front_thigh=6, front_knee=10, head_extra=1),
+	pose(lift=6, lean=-8, sway=1, front_upper=-36, front_bend=16, back_upper=-48, back_bend=-8, front_thigh=28, front_knee=10, back_thigh=-18, head_extra=1, neck=34),
+	pose(lift=3, lean=-8, sway=1, front_upper=-16, front_bend=20, back_upper=-40, back_bend=-8, front_thigh=16, front_knee=20, back_thigh=-12, head_extra=1),
 ]
 
 FALL = [
-	pose(bob=-2, lean=-12, sway=1, front_thigh=36, front_knee=28, back_thigh=18, back_knee=16, front_upper=16, front_bend=12, back_upper=-16, head_extra=-1),
-	pose(bob=0, lean=-4, sway=-1, front_thigh=52, front_knee=24, back_thigh=28, back_knee=14, front_upper=28, front_bend=8, back_upper=10, head_extra=0),
-	pose(bob=2, lean=10, sway=1, front_thigh=34, front_knee=16, back_thigh=16, back_knee=10, front_upper=40, front_bend=8, back_upper=14, head_extra=1),
+	pose(lift=28, lean=-8, front_thigh=55, front_knee=125, back_thigh=-48, back_knee=-115, front_upper=-36, front_bend=10, back_upper=48, back_bend=8, neck=30, arm=14),
+	pose(lift=30, lean=6, front_thigh=-60, front_knee=-120, back_thigh=50, back_knee=118, front_upper=42, front_bend=12, back_upper=-40, neck=30, arm=14),
+	pose(lift=24, lean=-4, front_thigh=40, front_knee=110, back_thigh=70, back_knee=100, front_upper=-20, back_upper=24, neck=32, arm=14),
 ]
 
 GETUP = [
-	pose(bob=4, lean=12, front_thigh=42, front_knee=46, back_thigh=18, back_knee=24, front_upper=36, front_bend=14, back_upper=8, back_bend=8),
-	pose(bob=2, lean=6, front_thigh=28, front_knee=30, back_thigh=8, back_knee=14, front_upper=20, front_bend=16, back_upper=-8),
-	pose(bob=1, lean=2, front_thigh=14, front_knee=12, back_thigh=-6, front_upper=12, front_bend=16, back_upper=-12),
+	pose(bob=14, lean=30, neck=16, front_thigh=64, front_knee=74, back_thigh=22, back_knee=34, front_upper=100, front_bend=6, back_upper=18, arm=12),
+	pose(bob=8, lean=22, neck=26, front_thigh=46, front_knee=52, back_thigh=12, back_knee=20, front_upper=64, front_bend=16, back_upper=-8, arm=14),
+	pose(bob=2, lean=6, neck=34, front_thigh=16, front_knee=14, back_thigh=-4, front_upper=18, front_bend=14, back_upper=-10),
 ]
 
 KO = [
-	pose(bob=4, lean=16, sway=1, front_thigh=48, front_knee=36, back_thigh=22, back_knee=16, front_upper=28, front_bend=14, back_upper=10, head_extra=1),
-	pose(bob=6, lean=22, sway=1, front_thigh=58, front_knee=30, back_thigh=26, back_knee=14, front_upper=34, front_bend=10, back_upper=14, head_extra=2),
+	pose(lift=22, lean=-14, front_thigh=28, front_knee=36, back_thigh=-55, back_knee=18, front_upper=-24, back_upper=62, back_bend=6, neck=32, arm=15),
+	pose(bob=14, lean=28, neck=14, front_thigh=66, front_knee=74, back_thigh=24, back_knee=36, front_upper=80, front_bend=10, back_upper=18, arm=11),
 ]
 
 
@@ -425,37 +433,49 @@ def _draw_leg(canvas, hip, thigh_deg, knee_deg, colors, boot_colors, thigh_len, 
 def _draw_arm(canvas, shoulder, upper_deg, bend_deg, sleeve, skin, fist, upper_len, fore_len):
 	elbow = bone(shoulder, upper_deg, upper_len)
 	hand = bone(elbow, upper_deg + bend_deg, fore_len)
+	facing = 1 if hand[0] >= elbow[0] else -1
 	if fist:
-		facing = 1 if hand[0] >= elbow[0] else -1
-		limit = W - 7 if facing > 0 else 6
+		limit = W - 11 if facing > 0 else 9
 		if facing > 0 and hand[0] > limit:
 			hand = (limit, hand[1])
 		if facing < 0 and hand[0] < limit:
 			hand = (limit, hand[1])
-		hand = (hand[0], max(4, min(H - 6, hand[1])))
+		hand = (hand[0], max(8, min(H - 10, hand[1])))
 	upper_r = 2.8 if fist else 2.15
 	fore_r = 2.5 if fist else 1.85
 	canvas.paint(shade(capsule_mask(shoulder[0], shoulder[1], elbow[0], elbow[1], upper_r), sleeve))
 	canvas.paint(shade(capsule_mask(elbow[0], elbow[1], hand[0], hand[1], fore_r), sleeve))
 	hx, hy = int(round(hand[0])), int(round(hand[1]))
 	if fist:
-		facing = 1 if hand[0] >= elbow[0] else -1
-		fx = hx - 1 if facing > 0 else hx - 4
-		fx = max(0, min(W - 5, fx))
-		knuckle = skin[3]
-		palm = skin[1]
-		# Three knuckles over a palm, plus a thumb, so the jab is not a rectangle.
-		for dx in range(3):
-			canvas.set(fx + (dx if facing > 0 else 1 + dx), hy - 3, knuckle)
-		for dy in range(3):
-			for dx in range(4):
-				canvas.set(fx + dx, hy - 2 + dy, palm)
-		thumb_x = fx + 4 if facing > 0 else fx - 1
-		canvas.set(thumb_x, hy - 1, skin[2])
-		canvas.set(thumb_x, hy, skin[0])
-		return (fx + (3 if facing > 0 else 0), hy)
+		return _draw_mitt(canvas, hx, hy, facing, skin)
 	canvas.paint(shade(ellipse_mask(hx, hy, 2.1, 1.9), skin))
 	return hand
+
+
+def _draw_mitt(canvas, hx, hy, facing, skin):
+	width = 9
+	height = 7
+	fx = hx - 1 if facing > 0 else hx - (width - 2)
+	fx = max(1, min(W - width - 1, fx))
+	fy = max(2, min(H - height - 2, hy - 4))
+	lead = range(width - 4, width - 1) if facing > 0 else range(1, 4)
+	for dy in range(height):
+		for dx in range(width):
+			edge = dx in (0, width - 1) or dy in (0, height - 1)
+			seam = dy in (1, 2, 3) and dx in lead and (dx - lead.start) % 2 == 0
+			if edge or seam:
+				color = INK
+			elif dy == 1 and dx in lead:
+				color = SCLERA
+			else:
+				color = skin[2]
+			canvas.set(fx + dx, fy + dy, color)
+	thumb_x = fx - 1 if facing > 0 else fx + width
+	thumb_x = max(0, min(W - 1, thumb_x))
+	canvas.set(thumb_x, fy + 3, INK)
+	canvas.set(thumb_x, fy + 4, skin[1])
+	canvas.set(thumb_x, fy + 5, INK)
+	return (fx + (width - 2 if facing > 0 else 1), fy + 3)
 
 
 def _cluster(canvas, x, y, w, h, color):
@@ -535,55 +555,57 @@ def _draw_face(canvas, cx, cy, kind):
 	cx = int(round(cx))
 	cy = int(round(cy))
 	if kind == ELON:
-		for x in range(cx + 1, cx + 11):
-			canvas.set(x, cy - 8, HAIR_ELON[0])
-		canvas.set(cx + 2, cy - 7, HAIR_ELON[1])
-		canvas.set(cx + 3, cy - 7, HAIR_ELON[1])
-		for dx in range(4):
-			canvas.set(cx + 4 + dx, cy - 5, SKIN[3])
-		canvas.set(cx + 5, cy - 4, PUPIL)
-		canvas.set(cx + 6, cy - 4, PUPIL)
-		canvas.set(cx + 7, cy - 4, PUPIL)
-		canvas.set(cx + 8, cy - 5, LENS_HOT)
-		canvas.set(cx + 9, cy - 2, SKIN[3])
-		canvas.set(cx + 10, cy - 1, SKIN[2])
-		canvas.set(cx + 10, cy, SKIN[0])
-		canvas.set(cx + 6, cy + 2, rgb("#8a4038"))
-		canvas.set(cx + 7, cy + 2, rgb("#8a4038"))
-		canvas.set(cx + 8, cy + 2, rgb("#e0a098"))
-		canvas.set(cx + 9, cy + 2, rgb("#e0a098"))
-		for dx in range(4):
-			canvas.set(cx + 4 + dx, cy + 5, SKIN[0])
+		for x in range(cx + 1, cx + 13):
+			canvas.set(x, cy - 12, INK)
+			canvas.set(x, cy - 11, HAIR_ELON[0])
+		for y in range(cy - 10, cy - 4):
+			for x in range(cx + 3, cx + 13):
+				canvas.set(x, y, SCLERA)
+		for y in range(cy - 8, cy - 5):
+			for x in range(cx + 7, cx + 11):
+				canvas.set(x, y, INK)
+		canvas.set(cx + 7, cy - 8, SCLERA)
+		canvas.set(cx + 11, cy - 3, SKIN[0])
+		canvas.set(cx + 12, cy - 2, SKIN[0])
+		canvas.set(cx + 12, cy - 1, INK)
+		for x in range(cx + 5, cx + 13):
+			canvas.set(x, cy + 2, MOUTH)
+		for x in range(cx + 6, cx + 12):
+			canvas.set(x, cy + 3, LIP)
+		for x in range(cx + 2, cx + 11):
+			canvas.set(x, cy + 7, SKIN[0])
 		return
-	x0 = cx + 1
-	y0 = cy - 6
-	for x in range(x0, x0 + 11):
+	x0 = cx
+	y0 = cy - 9
+	for y in range(y0 + 2, y0 + 8):
+		for x in range(x0 + 2, x0 + 12):
+			canvas.set(x, y, LENS)
+	for x in range(x0, x0 + 14):
 		canvas.set(x, y0, FRAME)
 		canvas.set(x, y0 + 1, FRAME)
-		canvas.set(x, y0 + 6, FRAME)
-		canvas.set(x, y0 + 7, FRAME)
-	for y in range(y0, y0 + 8):
+		canvas.set(x, y0 + 8, FRAME)
+		canvas.set(x, y0 + 9, FRAME)
+	for y in range(y0, y0 + 10):
 		canvas.set(x0, y, FRAME)
 		canvas.set(x0 + 1, y, FRAME)
-		canvas.set(x0 + 9, y, FRAME)
-		canvas.set(x0 + 10, y, FRAME)
-	canvas.set(x0 + 4, y0 + 3, PUPIL)
-	canvas.set(x0 + 5, y0 + 3, PUPIL)
-	canvas.set(x0 + 5, y0 + 4, PUPIL)
-	canvas.set(x0 + 6, y0 + 2, LENS)
-	for x in range(x0 + 2, x0 + 9):
+		canvas.set(x0 + 12, y, FRAME)
+		canvas.set(x0 + 13, y, FRAME)
+	for y in range(y0 + 3, y0 + 7):
+		for x in range(x0 + 6, x0 + 11):
+			canvas.set(x, y, INK)
+	canvas.set(x0 + 6, y0 + 3, SCLERA)
+	for x in range(x0 + 1, x0 + 13):
 		canvas.set(x, y0 - 1, HAIR_STEVE[2])
 		canvas.set(x, y0 - 2, HAIR_STEVE[1])
-	canvas.set(x0 - 1, y0 + 2, FRAME)
-	canvas.set(x0 - 2, y0 + 3, FRAME)
-	canvas.set(x0 - 3, y0 + 4, FRAME)
-	canvas.set(x0 - 4, y0 + 5, FRAME)
-	canvas.set(x0 + 12, cy + 1, SKIN[2])
-	canvas.set(x0 + 12, cy + 2, SKIN[0])
-	canvas.set(x0 + 4, y0 + 10, SKIN[0])
-	canvas.set(x0 + 5, y0 + 10, rgb("#c08078"))
-	canvas.set(x0 + 6, y0 + 10, rgb("#c08078"))
-	canvas.set(x0 + 7, y0 + 10, SKIN[0])
+	for step in range(5):
+		canvas.set(x0 - 1 - step, y0 + 2 + step, FRAME)
+	canvas.set(x0 + 14, cy, SKIN[2])
+	canvas.set(x0 + 14, cy + 1, SKIN[0])
+	for x in range(x0 + 4, x0 + 12):
+		canvas.set(x, y0 + 12, MOUTH)
+	canvas.set(x0 + 5, y0 + 13, LIP)
+	canvas.set(x0 + 6, y0 + 13, LIP)
+	canvas.set(x0 + 7, y0 + 13, LIP)
 
 
 def _draw_rocket(canvas, hip, sway, boost):
@@ -637,14 +659,20 @@ def paint_frame(kind, frame_pose):
 	canvas = Canvas()
 	elon = kind == ELON
 	hip_x = 18 if elon else 22
-	hip_y = 64 + frame_pose["bob"]
+	hip_y = 64 + frame_pose["bob"] - frame_pose["lift"]
 	hip = (hip_x, hip_y)
 	lean = frame_pose["lean"]
 	sway = frame_pose["sway"]
 	breath = frame_pose["breath"]
 	front_shoulder = lean_point(hip_x + 2, hip_y - 28, hip_x, hip_y, lean)
 	back_shoulder = lean_point(hip_x - 4, hip_y - 26, hip_x, hip_y, lean)
-	head = lean_point(hip_x + (2 if elon else 1), hip_y - 36 + frame_pose["head_extra"], hip_x, hip_y, lean)
+	head = lean_point(
+		hip_x + (2 if elon else 1),
+		hip_y - frame_pose["neck"] + frame_pose["head_extra"],
+		hip_x,
+		hip_y,
+		lean,
+	)
 
 	sleeve = COAT if elon else TURTLE
 	_draw_arm(

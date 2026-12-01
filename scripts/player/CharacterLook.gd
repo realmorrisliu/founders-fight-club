@@ -3,7 +3,7 @@ class_name CharacterLook
 
 const STYLE_ID := "pixel"
 const FRAME_SIZE := Vector2i(48, 96)
-const SCALE_MULTIPLIER := 0.5
+const SCALE_MULTIPLIER := 0.85
 const _ROOT := "res://assets/sprites/pixel_look"
 const _FRAME_COUNTS := {
 	"idle": 4,
