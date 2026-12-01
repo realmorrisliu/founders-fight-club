@@ -39,6 +39,9 @@ LENS = rgb("#8DD7FF")
 LENS_HOT = rgb("#f4fbff")
 FRAME = rgb("#121216")
 PUPIL = rgb("#1a1210")
+FACE = {rgb("#8a4038"), rgb("#e0a098"), rgb("#c08078")}
+# Shoe white matches Steve's hair highlights, so the guard uses the darker hair steps.
+KEPT = set(SKIN) | set(ROCKET) | set(HAIR_ELON) | {HAIR_STEVE[0], HAIR_STEVE[1], FRAME, PUPIL, LENS, LENS_HOT} | FACE
 
 
 class Canvas:
@@ -48,8 +51,6 @@ class Canvas:
 	def set(self, x, y, color):
 		ix = int(round(x))
 		iy = int(round(y))
-		if ix < 0 or iy < 0 or ix >= W or iy >= H:
-			return
 		self.pixels[(ix, iy)] = color
 
 	def paint(self, shaded):
@@ -296,7 +297,7 @@ WALK = [
 
 # Cock the fist, jab, hold the extension, then recover. The arm changes shape on every frame.
 LIGHT = [
-	pose(bob=1, lean=-16, sway=-2, front_upper=-96, front_bend=58, back_upper=22, back_bend=12, front_thigh=10, back_thigh=-8, fist=True, arm=16),
+	pose(bob=1, lean=-8, sway=-1, front_upper=-72, front_bend=48, back_upper=16, back_bend=10, front_thigh=8, back_thigh=-6, fist=True, arm=16),
 	pose(bob=-1, lean=14, sway=-3, front_upper=78, front_bend=4, back_upper=-48, back_bend=-8, front_thigh=16, front_knee=6, fist=True, arm=26),
 	pose(bob=0, lean=8, sway=-1, front_upper=70, front_bend=10, back_upper=-22, back_bend=-6, fist=True, arm=22),
 	pose(bob=0, lean=0, sway=0, front_upper=18, front_bend=26, back_upper=-10, back_bend=-8, fist=False),
@@ -309,8 +310,8 @@ JUMP = [
 ]
 
 HIT = [
-	pose(bob=0, lean=-14, sway=3, front_upper=-28, front_bend=24, back_upper=-48, back_bend=-18, front_thigh=10, back_thigh=-16, head_extra=1),
-	pose(bob=2, lean=-22, sway=5, front_upper=-8, front_bend=34, back_upper=-64, back_bend=-12, front_thigh=6, front_knee=18, back_thigh=-4, head_extra=2),
+	pose(bob=0, lean=-10, sway=2, front_upper=-20, front_bend=20, back_upper=-28, back_bend=-12, front_thigh=8, back_thigh=-10, head_extra=1),
+	pose(bob=1, lean=-12, sway=2, front_upper=-6, front_bend=22, back_upper=-32, back_bend=-8, front_thigh=6, front_knee=12, back_thigh=-4, head_extra=1),
 ]
 
 HEAVY = [
@@ -336,34 +337,34 @@ THROW = [
 
 BLOCK = [
 	pose(bob=0, lean=-4, front_upper=-58, front_bend=72, back_upper=-74, back_bend=64, front_thigh=8, back_thigh=-4, fist=True, back_fist=True),
-	pose(bob=2, lean=-8, front_upper=-64, front_bend=78, back_upper=-80, back_bend=70, front_thigh=12, front_knee=10, fist=True, back_fist=True),
+	pose(bob=0, lean=-6, front_upper=-58, front_bend=70, back_upper=-70, back_bend=62, front_thigh=10, front_knee=8, fist=True, back_fist=True),
 ]
 
 HIT_LIGHT = [
-	pose(bob=0, lean=-12, sway=2, front_upper=-16, front_bend=28, back_upper=-30, back_bend=-8, front_thigh=8, back_thigh=-8, head_extra=1),
+	pose(bob=0, lean=-8, sway=1, front_upper=-12, front_bend=22, back_upper=-22, back_bend=-6, front_thigh=6, back_thigh=-6, head_extra=1),
 	pose(bob=1, lean=-6, sway=1, front_upper=8, front_bend=18, back_upper=-14, head_extra=0),
 ]
 
 HIT_HEAVY = [
-	pose(bob=1, lean=-28, sway=4, front_upper=-8, front_bend=40, back_upper=-70, back_bend=-16, front_thigh=14, back_thigh=-18, head_extra=2),
-	pose(bob=3, lean=-18, sway=2, front_upper=12, front_bend=24, back_upper=-36, back_bend=-10, front_thigh=8, front_knee=16, head_extra=1),
+	pose(bob=1, lean=-14, sway=2, front_upper=-6, front_bend=24, back_upper=-36, back_bend=-10, front_thigh=10, back_thigh=-10, head_extra=1),
+	pose(bob=2, lean=-10, sway=1, front_upper=8, front_bend=16, back_upper=-22, back_bend=-6, front_thigh=6, front_knee=10, head_extra=1),
 ]
 
 FALL = [
-	pose(bob=-8, lean=-24, sway=3, front_thigh=88, front_knee=70, back_thigh=64, back_knee=54, front_upper=36, front_bend=12, back_upper=-28, head_extra=-2),
-	pose(bob=-4, lean=-8, sway=-2, front_thigh=110, front_knee=40, back_thigh=96, back_knee=30, front_upper=70, front_bend=8, back_upper=20, head_extra=1),
-	pose(bob=2, lean=16, sway=2, front_thigh=70, front_knee=20, back_thigh=40, back_knee=16, front_upper=90, front_bend=6, back_upper=40, head_extra=3),
+	pose(bob=-2, lean=-12, sway=1, front_thigh=36, front_knee=28, back_thigh=18, back_knee=16, front_upper=16, front_bend=12, back_upper=-16, head_extra=-1),
+	pose(bob=0, lean=-4, sway=-1, front_thigh=52, front_knee=24, back_thigh=28, back_knee=14, front_upper=28, front_bend=8, back_upper=10, head_extra=0),
+	pose(bob=2, lean=10, sway=1, front_thigh=34, front_knee=16, back_thigh=16, back_knee=10, front_upper=40, front_bend=8, back_upper=14, head_extra=1),
 ]
 
 GETUP = [
-	pose(bob=10, lean=28, front_thigh=78, front_knee=84, back_thigh=36, back_knee=50, front_upper=96, front_bend=8, back_upper=20, back_bend=10),
-	pose(bob=6, lean=10, front_thigh=58, front_knee=62, back_thigh=16, back_knee=28, front_upper=40, front_bend=30, back_upper=-16),
+	pose(bob=4, lean=12, front_thigh=42, front_knee=46, back_thigh=18, back_knee=24, front_upper=36, front_bend=14, back_upper=8, back_bend=8),
+	pose(bob=2, lean=6, front_thigh=28, front_knee=30, back_thigh=8, back_knee=14, front_upper=20, front_bend=16, back_upper=-8),
 	pose(bob=1, lean=2, front_thigh=14, front_knee=12, back_thigh=-6, front_upper=12, front_bend=16, back_upper=-12),
 ]
 
 KO = [
-	pose(bob=12, lean=48, sway=2, front_thigh=102, front_knee=16, back_thigh=36, back_knee=8, front_upper=84, front_bend=6, back_upper=30, head_extra=6),
-	pose(bob=14, lean=62, sway=1, front_thigh=110, front_knee=8, back_thigh=48, back_knee=6, front_upper=96, front_bend=4, back_upper=44, head_extra=8),
+	pose(bob=4, lean=16, sway=1, front_thigh=48, front_knee=36, back_thigh=22, back_knee=16, front_upper=28, front_bend=14, back_upper=10, head_extra=1),
+	pose(bob=6, lean=22, sway=1, front_thigh=58, front_knee=30, back_thigh=26, back_knee=14, front_upper=34, front_bend=10, back_upper=14, head_extra=2),
 ]
 
 
@@ -697,8 +698,33 @@ def paint_frame(kind, frame_pose):
 		for dx, dy in ((-1, -18), (2, -17), (6, -14), (-10, -12)):
 			canvas.set(head[0] + dx, head[1] + dy, HAIR_ELON[2])
 	_draw_face(canvas, head[0], head[1], kind)
+	_seat(canvas)
 	_rim(canvas)
 	return canvas
+
+
+def _seat(canvas):
+	if not canvas.pixels:
+		return
+	xs = [point[0] for point in canvas.pixels]
+	ys = [point[1] for point in canvas.pixels]
+	min_x, max_x = min(xs), max(xs)
+	min_y, max_y = min(ys), max(ys)
+	if max_x - min_x >= W or max_y - min_y >= H:
+		return
+	dx = 0
+	dy = 0
+	if min_x < 0:
+		dx = -min_x
+	elif max_x >= W:
+		dx = W - 1 - max_x
+	if min_y < 0:
+		dy = -min_y
+	elif max_y >= H:
+		dy = H - 1 - max_y
+	if dx == 0 and dy == 0:
+		return
+	canvas.pixels = {(x + dx, y + dy): color for (x, y), color in canvas.pixels.items()}
 
 
 RIM = rgb("#d5e2ee")
@@ -747,6 +773,13 @@ def main():
 		for clip_name, clip in CLIPS.items():
 			for index, frame_pose in enumerate(clip):
 				canvas = paint_frame(kind, frame_pose)
+				missed = [
+					(x, y)
+					for (x, y), color in canvas.pixels.items()
+					if color in KEPT and (x < 0 or y < 0 or x >= W or y >= H)
+				]
+				if missed:
+					raise SystemExit("%s %s_%d leaves %d kept pixels outside the canvas" % (kind, clip_name, index, len(missed)))
 				path = out / kind / ("%s_%d.png" % (clip_name, index))
 				write_png(path, W, H, canvas.rows())
 				if args.sheet:
