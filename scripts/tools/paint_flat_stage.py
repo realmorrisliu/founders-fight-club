@@ -44,7 +44,6 @@ BRICK_DARK = rgb("#5e3a2a")
 LANTERN = rgb("#f0b04a")
 LANTERN_HOT = rgb("#ffe7a8")
 LEAF = (rgb("#1e4a38"), rgb("#2f7a56"), rgb("#8ed48a"))
-POT = rgb("#6a4030")
 
 
 def blank(width, height, color):
@@ -108,12 +107,12 @@ def paint_sky():
 	setp(pixels, 397, 197, MOON_SHADE)
 	setp(pixels, 402, 204, MOON_SHADE)
 	_far_roofs(pixels)
-	_flank(pixels, 246, 208, 78, 112)
+	_left_tower(pixels)
 	_pagoda(pixels, 338, 300)
 	_shop(pixels, 392, 262, 86)
 	_tank(pixels, 488, 248)
 	_shop(pixels, 528, 274, 78)
-	_flank(pixels, 624, 196, 86, 124)
+	_right_tower(pixels)
 	fill_rect(pixels, 0, 470, width, height - 470, rgb("#182433"))
 	return pixels
 
@@ -155,47 +154,90 @@ def _window(pixels, x, y, lit):
 		setp(pixels, x + 2, y + 1, GLASS_HOT)
 
 
-def _flank(pixels, x, top, w, h):
-	fill_rect(pixels, x, top, w, h, WALL)
-	fill_rect(pixels, x, top, 3, h, WALL_DARK)
-	hline(pixels, x, top, w, TRIM)
-	hline(pixels, x, top + 1, w, TRIM_DARK)
-	fill_rect(pixels, x + w // 3, top - 16, w // 3, 16, WALL_DARK)
-	hline(pixels, x + w // 3, top - 16, w // 3, TRIM)
-	if w > 80:
-		_billboard(pixels, x + 8, top + 18)
-		grid_top = top + 40
-	else:
-		_escape(pixels, x + w - 12, top + 18, h - 36)
-		grid_top = top + 14
-	col = 0
-	for wx in range(x + 8, x + w - 16, 12):
-		row = 0
-		for wy in range(grid_top, top + h - 16, 16):
-			kind = 1 if (col * 3 + row) % 5 in (0, 1) else 2 if (col + row) % 7 == 0 else 0
-			_window(pixels, wx, wy, kind)
-			row += 1
-		col += 1
-	_tree(pixels, x + 10, top)
+def _slot(pixels, x, y, w, h, kind):
+	fill_rect(pixels, x, y, w, h, INK)
+	color = GLASS_LIT if kind == 1 else GLASS_COOL if kind == 2 else GLASS
+	fill_rect(pixels, x + 1, y + 1, w - 2, h - 2, color)
+	if kind == 1 and w > 4 and h > 3:
+		setp(pixels, x + 1, y + 1, GLASS_HOT)
+		setp(pixels, x + 2, y + 1, GLASS_HOT)
 
 
-def _escape(pixels, x, y, h):
-	rail = rgb("#9aa8b8")
-	for step in range(0, h, 14):
-		hline(pixels, x, y + step, 10, rail)
-		hline(pixels, x, y + step + 1, 10, TRIM_DARK)
-	vline(pixels, x, y, h, rail)
-	vline(pixels, x + 9, y, h, rail)
+def _left_tower(pixels):
+	shade = rgb("#24364e")
+	face = rgb("#3c5270")
+	crown = rgb("#5a7090")
+	fill_rect(pixels, 252, 226, 62, 94, face)
+	fill_rect(pixels, 252, 226, 9, 94, shade)
+	fill_rect(pixels, 264, 200, 28, 28, crown)
+	hline(pixels, 248, 226, 70, TRIM)
+	hline(pixels, 260, 200, 36, TRIM)
+	fill_rect(pixels, 286, 188, 6, 14, shade)
+	hline(pixels, 284, 188, 10, TRIM)
+	fill_rect(pixels, 258, 248, 48, 3, rgb("#6a5438"))
+	_slot(pixels, 268, 206, 16, 7, 1)
+	_slot(pixels, 258, 234, 5, 11, 0)
+	_slot(pixels, 278, 238, 9, 6, 2)
+	_room(pixels, 260, 256, "warm")
+	_slot(pixels, 292, 278, 8, 14, 0)
+	_switchback(pixels, 304, 228)
+	_tree(pixels, 264, 200)
 
 
-def _billboard(pixels, x, y):
-	fill_rect(pixels, x, y, 28, 16, INK)
-	fill_rect(pixels, x + 2, y + 2, 24, 12, rgb("#1a3a4a"))
-	for row in range(4):
-		hline(pixels, x + 4 + row, y + 4 + row * 2, 8, TILE_LIT)
-	fill_rect(pixels, x + 16, y + 4, 6, 8, LANTERN)
-	setp(pixels, x + 17, y + 5, LANTERN_HOT)
-	vline(pixels, x + 13, y + 16, 8, TRIM_DARK)
+def _right_tower(pixels):
+	shade = rgb("#2a3c56")
+	face = rgb("#465c7c")
+	crown = rgb("#6c84a4")
+	fill_rect(pixels, 632, 218, 76, 102, face)
+	fill_rect(pixels, 700, 218, 8, 102, shade)
+	fill_rect(pixels, 656, 188, 40, 32, crown)
+	hline(pixels, 628, 218, 84, TRIM)
+	hline(pixels, 652, 188, 48, TRIM)
+	fill_rect(pixels, 682, 170, 2, 20, TRIM)
+	hline(pixels, 676, 170, 14, rgb("#d5e0ec"))
+	fill_rect(pixels, 640, 252, 52, 3, rgb("#6a5438"))
+	_slot(pixels, 662, 196, 18, 6, 1)
+	_slot(pixels, 690, 198, 4, 12, 0)
+	_slot(pixels, 638, 228, 7, 16, 2)
+	_slot(pixels, 652, 232, 11, 5, 0)
+	_room(pixels, 668, 260, "cool")
+	_slot(pixels, 640, 286, 14, 8, 1)
+	_tree(pixels, 636, 218)
+
+
+def _room(pixels, x, y, kind):
+	warm = rgb("#f0c48a")
+	wall = rgb("#c48a58") if kind == "warm" else rgb("#245868")
+	fill_rect(pixels, x, y, 30, 20, INK)
+	fill_rect(pixels, x + 1, y + 1, 28, 18, wall)
+	fill_rect(pixels, x + 2, y + 2, 26, 10, warm if kind == "warm" else rgb("#7ec4c8"))
+	setp(pixels, x + 3, y + 3, GLASS_HOT)
+	setp(pixels, x + 4, y + 3, GLASS_HOT)
+	fill_rect(pixels, x + 3, y + 4, 2, 4, LANTERN)
+	fill_rect(pixels, x + 16, y + 8, 10, 6, WOOD_DARK)
+	hline(pixels, x + 15, y + 8, 12, rgb("#e8d2a4"))
+	fill_rect(pixels, x + 22, y + 4, 4, 5, LEAF[1])
+	setp(pixels, x + 23, y + 3, LEAF[2])
+	if kind == "cool":
+		fill_rect(pixels, x + 2, y + 2, 4, 10, rgb("#d8eef0"))
+
+
+def _switchback(pixels, x, y):
+	rail = rgb("#d5dee8")
+	dark = rgb("#4e5c6c")
+	tread = rgb("#f4f7fb")
+	for index, landing in enumerate((0, 28, 56)):
+		fill_rect(pixels, x, y + landing, 22, 4, rail)
+		hline(pixels, x, y + landing + 3, 22, dark)
+		vline(pixels, x + 1, y + landing - 4, 5, rail)
+		vline(pixels, x + 20, y + landing - 4, 5, rail)
+		if index == 2:
+			break
+		for step in range(6):
+			sx = x + 1 + step * 3 if index % 2 == 0 else x + 17 - step * 3
+			sy = y + landing + 4 + step * 4
+			fill_rect(pixels, sx, sy, 4, 4, tread)
+			hline(pixels, sx, sy + 3, 4, dark)
 
 
 def _pagoda(pixels, x, base):
@@ -246,11 +288,17 @@ def _tank(pixels, x, roof_y):
 
 
 def _tree(pixels, x, y):
-	fill_rect(pixels, x + 3, y - 8, 4, 8, POT)
-	fill_rect(pixels, x + 4, y - 14, 2, 6, WOOD_DARK)
-	disc(pixels, x + 5, y - 20, 7, LEAF[0])
-	disc(pixels, x + 3, y - 22, 4, LEAF[1])
-	disc(pixels, x + 7, y - 18, 3, LEAF[2])
+	stamp(pixels, x, y - 9, (
+		"...g..gg....",
+		"..gGGGggg...",
+		".gGGYGGgGg..",
+		"gGGgGGYGGgg.",
+		".gGGGgg.gg..",
+		"..ggg..g....",
+		"....ttt.....",
+		"....ttt.....",
+		"....ttt.....",
+	), {"g": LEAF[0], "G": LEAF[1], "Y": LEAF[2], "t": WOOD_DARK})
 
 
 def _lantern(pixels, x, y):
