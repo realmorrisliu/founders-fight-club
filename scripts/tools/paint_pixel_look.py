@@ -264,6 +264,9 @@ def pose(
 	neck=36,
 	grab=False,
 	hem=26,
+	punch=False,
+	heavy_blow=False,
+	reach=None,
 ):
 	return {
 		"bob": bob,
@@ -287,6 +290,9 @@ def pose(
 		"neck": neck,
 		"grab": grab,
 		"hem": hem,
+		"punch": punch,
+		"heavy_blow": heavy_blow,
+		"reach": reach,
 	}
 
 
@@ -307,12 +313,11 @@ WALK = [
 	pose(bob=-2, sway=-1, front_thigh=10, front_knee=28, back_thigh=-6, back_knee=12, front_upper=-8, front_bend=6, back_upper=10, back_bend=8),
 ]
 
-# Cock the fist, jab, hold the extension, then recover. The arm changes shape on every frame.
 LIGHT = [
-	pose(bob=1, lean=-6, sway=-1, front_upper=-55, front_bend=70, back_upper=18, back_bend=8, front_thigh=8, back_thigh=-6, fist=True, arm=14),
-	pose(bob=-1, lean=10, sway=-2, front_upper=84, front_bend=0, back_upper=-40, back_bend=-8, front_thigh=14, front_knee=4, fist=True, arm=28),
-	pose(bob=0, lean=6, sway=-1, front_upper=78, front_bend=4, back_upper=-20, back_bend=-4, fist=True, arm=24),
-	pose(bob=0, lean=0, sway=0, front_upper=16, front_bend=22, back_upper=-8, back_bend=-6, fist=False),
+	pose(bob=1, lean=-3, sway=-1, back_upper=16, back_bend=8, front_thigh=6, back_thigh=-6, punch=True, reach=8),
+	pose(bob=-1, lean=3, sway=-1, back_upper=-28, back_bend=-8, front_thigh=10, front_knee=6, punch=True, reach=15),
+	pose(bob=0, lean=4, sway=0, back_upper=-18, back_bend=-6, front_thigh=8, punch=True, reach=14),
+	pose(bob=0, lean=1, sway=0, back_upper=-10, back_bend=-6, punch=True, reach=11),
 ]
 
 JUMP = [
@@ -327,10 +332,10 @@ HIT = [
 ]
 
 HEAVY = [
-	pose(bob=1, lean=-12, sway=-2, front_upper=-78, front_bend=-24, back_upper=24, back_bend=10, front_thigh=14, back_thigh=-8, fist=True),
-	pose(bob=0, lean=6, sway=-1, front_upper=16, front_bend=48, back_upper=-20, front_thigh=20, front_knee=12, fist=True),
-	pose(bob=-1, lean=16, sway=1, front_upper=92, front_bend=2, back_upper=-42, back_bend=-8, front_thigh=22, fist=True),
-	pose(bob=0, lean=4, sway=0, front_upper=46, front_bend=18, back_upper=-12, fist=True),
+	pose(bob=0, lean=-6, sway=-1, back_upper=24, back_bend=10, front_thigh=14, back_thigh=-8, punch=True, reach=6, heavy_blow=True),
+	pose(bob=0, lean=8, sway=-1, back_upper=-22, front_thigh=18, front_knee=10, punch=True, reach=12, heavy_blow=True),
+	pose(bob=-2, lean=14, sway=0, back_upper=-32, back_bend=-8, front_thigh=22, front_knee=12, punch=True, reach=15, heavy_blow=True),
+	pose(bob=-1, lean=9, sway=0, back_upper=-14, front_thigh=12, punch=True, reach=12, heavy_blow=True),
 ]
 
 SPECIAL = [
@@ -504,6 +509,101 @@ def _draw_mitt(canvas, hx, hy, facing, skin):
 	canvas.set(thumb_x, fy - 1, skin[2])
 	canvas.set(thumb_x, fy - 2, INK)
 	return (fx + (width - 2 if facing > 0 else 1), fy + 3)
+
+
+def _punch_rows(heavy):
+	if heavy:
+		rows = (
+			"...KKIK..",
+			"..KKKIKT.",
+			".KKKIKKTT",
+			"KKKIKKKTT",
+			"IKKKISSTT",
+			"ISSSSSST.",
+			".ISSSSST.",
+			"..IIIIII.",
+			"...III...",
+		)
+	else:
+		rows = (
+			"..KKIK..",
+			".KKIKKT.",
+			"KKIKKKTT",
+			"IKKIKSTT",
+			"ISSSSST.",
+			".ISSSST.",
+			"..IIII..",
+			"...II...",
+		)
+	width = len(rows[0])
+	for row in rows:
+		if len(row) != width:
+			raise SystemExit("punch fist row width %d != %d" % (len(row), width))
+	return rows
+
+
+def _draw_punch_fist(canvas, hx, hy, facing, skin, heavy):
+	pattern = _punch_rows(heavy)
+	width = len(pattern[0])
+	height = len(pattern)
+	fx = hx if facing > 0 else hx - (width - 1)
+	fx = max(1, min(W - width - 1, fx))
+	fy = max(2, min(H - height - 2, hy))
+	rows = pattern if facing > 0 else tuple(row[::-1] for row in pattern)
+	for dy, row in enumerate(rows):
+		for dx, cell in enumerate(row):
+			if cell == ".":
+				continue
+			if cell == "I":
+				color = INK
+			elif cell == "K":
+				color = skin[3]
+			elif cell == "T":
+				color = skin[1]
+			else:
+				color = skin[2]
+			canvas.set(fx + dx, fy + dy, color)
+	return fx, fy, width, height
+
+
+def _stamp_punch(canvas, shoulder, head, sleeve, skin, reach, heavy):
+	pattern = _punch_rows(heavy)
+	fist_w = len(pattern[0])
+	fist_h = len(pattern)
+	sx, sy = int(round(shoulder[0])), int(round(shoulder[1]))
+	hx = min(W - fist_w - 2, sx + int(reach))
+	hx = max(sx + 5, hx)
+	drop = 22 if heavy else 15
+	hy = int(round(head[1])) + drop
+	hy = max(sy + 2, min(H - fist_h - 3, hy))
+	wrist_x = hx - 1
+	sleeve_end = wrist_x - 1
+	wrist_y = hy + fist_h - 3
+	dark = sleeve[:3]
+	arm = shade(capsule_mask(sx + 1, sy + 3, sleeve_end, wrist_y, 1.7), dark)
+	head_left = int(round(head[0])) - 6
+	head_right = int(round(head[0])) + 14
+	chin = int(round(head[1])) + 10
+	for point, color in arm.items():
+		px, py = point
+		if py < chin and head_left <= px <= head_right:
+			continue
+		if px >= hx:
+			continue
+		canvas.set(px, py, color)
+	for dy in range(fist_h - 4, fist_h - 1):
+		canvas.set(sleeve_end, hy + dy, sleeve[0])
+		canvas.set(wrist_x, hy + dy, INK)
+	fx, fy, fw, fh = _draw_punch_fist(canvas, hx, hy, 1, skin, heavy)
+	garment = set(dark)
+	skin_colors = set(skin)
+	for y in range(fy, fy + fh):
+		for x in range(fx, fx + fw):
+			if canvas.pixels.get((x, y)) not in skin_colors:
+				continue
+			if canvas.pixels.get((x - 1, y)) in garment:
+				canvas.set(x - 1, y, INK)
+			break
 
 
 def _cluster(canvas, x, y, w, h, color):
@@ -749,10 +849,13 @@ def paint_frame(kind, frame_pose):
 	upper = max(8, arm * 10 // 19)
 	fore = max(7, arm - upper)
 	show_fist = frame_pose["fist"] and not frame_pose["grab"]
-	hand = _draw_arm(
-		canvas, front_shoulder, frame_pose["front_upper"], frame_pose["front_bend"],
-		sleeve, SKIN, show_fist, upper, fore,
-	)
+	if frame_pose["punch"]:
+		hand = front_shoulder
+	else:
+		hand = _draw_arm(
+			canvas, front_shoulder, frame_pose["front_upper"], frame_pose["front_bend"],
+			sleeve, SKIN, show_fist, upper, fore,
+		)
 	if frame_pose["grab"]:
 		_draw_mitt(canvas, int(round(hand[0])), int(round(hand[1])), 1, SKIN)
 		_draw_mitt(canvas, int(round(back_hand[0])), int(round(back_hand[1])), 1, SKIN)
@@ -776,6 +879,14 @@ def paint_frame(kind, frame_pose):
 		for dx, dy in ((-1, -18), (2, -17), (6, -14), (-10, -12)):
 			canvas.set(head[0] + dx, head[1] + dy, HAIR_ELON[2])
 	_draw_face(canvas, head[0], head[1], kind)
+	if frame_pose["punch"]:
+		reach = frame_pose["reach"]
+		if reach is None:
+			reach = frame_pose["arm"]
+		_stamp_punch(canvas, front_shoulder, head, sleeve, SKIN, reach, frame_pose["heavy_blow"])
+		outside = [point for point in canvas.pixels if point[0] < 0 or point[1] < 0 or point[0] >= W or point[1] >= H]
+		if outside:
+			raise SystemExit("punch frame leaves the canvas (%d pixels)" % len(outside))
 	_seat(canvas)
 	_rim(canvas)
 	return canvas
