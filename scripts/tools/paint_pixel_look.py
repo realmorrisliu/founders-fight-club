@@ -970,13 +970,22 @@ def paint_frame(kind, frame_pose):
 	elif frame_pose["punch"] or frame_pose["wince"]:
 		raise SystemExit("head roll stays on the lying KO frame")
 	else:
-		# Seat from the unrotated sprite so the slab does not slide. Then turn the same head pixels.
+		# Seat from the unrotated sprite so the slab does not slide.
 		union = dict(canvas.pixels)
 		union.update(head_canvas.pixels)
 		dx, dy = _seat_delta(union)
 		if dx or dy:
 			canvas.pixels = {(x + dx, y + dy): color for (x, y), color in canvas.pixels.items()}
-		for (x, y), color in _roll_pixels(head_canvas.pixels, head[0], head[1], roll).items():
+		turning = head_canvas.pixels
+		if not elon:
+			# Steve's turtleneck is the lying body's collar. Turning it stands up as a spike.
+			turning = {}
+			for (x, y), color in head_canvas.pixels.items():
+				if color in TURTLE:
+					canvas.pixels[(x + dx, y + dy)] = color
+				else:
+					turning[(x, y)] = color
+		for (x, y), color in _roll_pixels(turning, head[0], head[1], roll).items():
 			canvas.pixels[(x + dx, y + dy)] = color
 		# The seated slab stays put. A quarter-turn can leave one skin pixel past the cell.
 		kept = {}
