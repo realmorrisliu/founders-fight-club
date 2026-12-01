@@ -388,7 +388,7 @@ ELON_KO = [
 	pose(bob=22, lean=6, hem=8, neck=8, front_thigh=110, front_knee=130, back_thigh=70, back_knee=120, front_upper=30, front_bend=90, back_upper=-10, back_bend=70, arm=8),
 ]
 
-# Steve keeps the legs-out launch. The collapse lies on the slab. The shared crouch stays upright.
+# Steve keeps the legs-out launch. His collapse is the low slab pose. Elon keeps the upright heap.
 STEVE_KO = [
 	KO[0],
 	pose(bob=30, lean=90, neck=6, front_thigh=100, front_knee=10, back_thigh=80, back_knee=10, front_upper=20, front_bend=40, back_upper=-10, back_bend=40, arm=8),
@@ -584,32 +584,45 @@ def _draw_face(canvas, cx, cy, kind):
 	cx = int(round(cx))
 	cy = int(round(cy))
 	if kind == ELON:
-		# Match one Steve lens. The old 8x5 sclera sat on the hairline and read as a sticker.
+		# Steve's lens interior is 3x3 and reads because the black frame holds it.
+		# A bare 3x3 on this cheek is a speck at match zoom. The old 8x5 white block sat on the hairline.
+		# The opening here is 5x4, in the cheek, with a one-pixel brow, a lid, an iris, and a pupil.
 		iris = rgb("#8a4038")
-		for x in range(cx + 4, cx + 10):
-			canvas.set(x, cy - 6, HAIR_ELON[0])
-		for x in range(cx + 6, cx + 9):
-			canvas.set(x, cy - 5, INK)
-		for x in range(cx + 5, cx + 10):
-			canvas.set(x, cy - 4, INK)
-		for x in range(cx + 6, cx + 9):
-			canvas.set(x, cy - 3, SCLERA)
-		canvas.set(cx + 6, cy - 2, SCLERA)
-		canvas.set(cx + 7, cy - 2, iris)
-		canvas.set(cx + 8, cy - 2, SCLERA)
-		canvas.set(cx + 6, cy - 1, SCLERA)
-		canvas.set(cx + 7, cy - 1, INK)
-		canvas.set(cx + 8, cy - 1, SCLERA)
-		canvas.set(cx + 6, cy - 3, LENS_HOT)
-		for x in range(cx + 6, cx + 9):
-			canvas.set(x, cy, SKIN[0])
-		canvas.set(cx + 4, cy + 2, SKIN[3])
-		canvas.set(cx + 11, cy + 1, SKIN[2])
-		canvas.set(cx + 6, cy + 5, INK)
-		canvas.set(cx + 7, cy + 5, MOUTH)
-		canvas.set(cx + 8, cy + 5, INK)
-		for x in range(cx + 6, cx + 9):
-			canvas.set(x, cy + 7, SKIN[0])
+
+		def put(dx, dy, color):
+			canvas.set(cx + dx, cy + dy, color)
+
+		for dx in range(2, 11):
+			put(dx, -6, SKIN[1])
+		for dx in range(3, 10):
+			put(dx, -5, INK)
+		for dx in range(4, 9):
+			put(dx, -4, SKIN[0])
+		put(3, -4, INK)
+		put(9, -4, INK)
+		eye = ("HSSSS", "SIISS", "SSPPS", "SSSSS")
+		for row, cells in enumerate(eye):
+			for col, cell in enumerate(cells):
+				put(4 + col, -3 + row, {"H": LENS_HOT, "S": SCLERA, "I": iris, "P": INK}[cell])
+		for dx in range(4, 9):
+			put(dx, 1, SKIN[0])
+		put(3, 1, INK)
+		put(9, 1, INK)
+		put(10, -1, SKIN[2])
+		put(10, 0, SKIN[3])
+		put(11, 1, SKIN[2])
+		for dx in range(3, 10):
+			put(dx, 2, SKIN[1])
+			put(dx, 3, SKIN[2])
+		put(4, 5, INK)
+		put(5, 5, MOUTH)
+		put(6, 5, MOUTH)
+		put(7, 5, LIP)
+		put(8, 5, INK)
+		for dx in range(5, 9):
+			put(dx, 7, SKIN[2])
+		for dx in range(4, 10):
+			put(dx, 8, SKIN[0])
 		return
 	x0 = cx + 2
 	y0 = cy - 7
