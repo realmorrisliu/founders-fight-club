@@ -151,33 +151,33 @@ theme_override_colors/font_color = Color(0.98, 0.77, 0.4, 1)
 horizontal_alignment = 1
 text = "Then Choose a Mode"
 
-[node name="VersusButton" type="Button" parent="CenterPanel"]
-offset_left = 50.0
-offset_top = 380.0
-offset_right = 310.0
-offset_bottom = 412.0
-text = "Local VS"
-
 [node name="StoryButton" type="Button" parent="CenterPanel"]
 offset_left = 50.0
-offset_top = 344.0
+offset_top = 426.0
 offset_right = 310.0
-offset_bottom = 376.0
+offset_bottom = 462.0
 text = "Story Mode"
 
-[node name="TrainingButton" type="Button" parent="CenterPanel"]
+[node name="VersusButton" type="Button" parent="CenterPanel"]
 offset_left = 50.0
-offset_top = 416.0
+offset_top = 474.0
 offset_right = 310.0
-offset_bottom = 448.0
-text = "Training Mode"
+offset_bottom = 510.0
+text = "Local VS"
 
 [node name="VersusCpuButton" type="Button" parent="CenterPanel"]
+offset_left = 50.0
+offset_top = 522.0
+offset_right = 310.0
+offset_bottom = 558.0
+text = "Versus CPU"
+
+[node name="TrainingButton" type="Button" parent="CenterPanel"]
 offset_left = 50.0
 offset_top = 566.0
 offset_right = 310.0
 offset_bottom = 602.0
-text = "Versus CPU"
+text = "Training Mode"
 
 [node name="CpuDifficultyLabel" type="Label" parent="CenterPanel"]
 offset_left = 50.0
@@ -296,9 +296,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = 196.0
-offset_top = -334.0
-offset_right = 364.0
-offset_bottom = -306.0
+offset_top = -348.0
+offset_right = 400.0
+offset_bottom = -316.0
 grow_horizontal = 2
 grow_vertical = 2
 text = "Show Advanced Setup"
@@ -311,14 +311,15 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = 196.0
-offset_top = -304.0
-offset_right = 364.0
+offset_top = -300.0
+offset_right = 560.0
 offset_bottom = -276.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.72, 0.84, 0.98, 1)
-horizontal_alignment = 1
-autowrap_mode = 2
+horizontal_alignment = 0
+clip_text = false
+autowrap_mode = 0
 text = "Rival / controls / video / language"
 
 [node name="P1SummaryPanel" type="Panel" parent="."]

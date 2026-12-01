@@ -16,7 +16,7 @@ Local VS starts a stock match between two human fighters. Versus CPU starts that
 ## How to get to it (user POV)
 
 - On a fresh profile, choose Modern or Classic, then choose Local VS. The press id is `versus`. Both fighters are human.
-- Choose Versus CPU for a human versus the CPU on the versus stage. The press id is `versus-cpu`. P2 is the CPU. Press `cpu-easy`, `cpu-normal`, or `cpu-hard` before that to set the difficulty. The default is normal.
+- Choose Versus CPU for a human versus the CPU on the versus stage. The button sits under Local VS. Training is under Versus CPU. The press id is `versus-cpu`. P2 is the CPU. Press `cpu-easy`, `cpu-normal`, or `cpu-hard` before that to set the difficulty. The default is normal.
 - Keyboard: both styles move P1 with WASD. Modern binds J/K/I/U/L/H. Classic binds J/K/L/U/I and blocks by holding back. P2 uses the second keyboard layout. Those keys are not how this harness injects input. The harness presses the named actions directly.
 - Easy, normal, and hard are also `--p1-cpu-difficulty` and `--p2-cpu-difficulty` on a scripted run. Omitting those flags leaves normal.
 

@@ -16,7 +16,8 @@ const MENU_BUTTONS := {
 	"story": "CenterPanel/StoryButton",
 	"training": "CenterPanel/TrainingButton",
 	"advanced": "AdvancedToggleButton",
-	"control-style": "CenterPanel/ControlStyleButton"
+	"control-style": "CenterPanel/ControlStyleButton",
+	"lang-zh": "CenterPanel/LangZhButton"
 }
 
 func _initialize() -> void:
@@ -131,12 +132,12 @@ func _ui_command(args: PackedStringArray) -> void:
 		quit(1)
 		return
 	if presses.is_empty():
-		print("error: --press must be first-launch-modern, first-launch-classic, versus, versus-cpu, cpu-easy, cpu-normal, cpu-hard, story, training, or control-style")
+		print("error: --press must be first-launch-modern, first-launch-classic, versus, versus-cpu, cpu-easy, cpu-normal, cpu-hard, story, training, control-style, or lang-zh")
 		quit(1)
 		return
 	for press in presses:
 		if not MENU_BUTTONS.has(press):
-			print("error: unknown --press '%s' (first-launch-modern, first-launch-classic, versus, versus-cpu, cpu-easy, cpu-normal, cpu-hard, story, training, control-style)" % press)
+			print("error: unknown --press '%s' (first-launch-modern, first-launch-classic, versus, versus-cpu, cpu-easy, cpu-normal, cpu-hard, story, training, control-style, lang-zh)" % press)
 			quit(1)
 			return
 	var packed := load("res://scenes/Menu.tscn")
