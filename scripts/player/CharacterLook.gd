@@ -13,6 +13,13 @@ const _FRAME_COUNTS := {
 	"hit": 2,
 	"heavy": 4,
 	"special": 4,
+	"throw": 4,
+	"block": 2,
+	"hit_light": 2,
+	"hit_heavy": 2,
+	"fall": 3,
+	"getup": 3,
+	"ko": 2,
 }
 
 
