@@ -1,10 +1,11 @@
 # Versus and CPU
 
-Local versus starts a stock match between two human fighters. The CPU brain is the same opponent AI Story uses. The Versus button does not turn it on. Difficulty is a driver flag, not a menu item. The default is normal.
+Local VS starts a stock match between two human fighters. Versus CPU starts that same stock match on the versus stage against the CPU brain Story uses. Easy, Normal, and Hard on the menu choose the difficulty. Normal is the default. Driver flags still set difficulty for a scripted run.
 
 ## Sub-features
 
 - `versus-open` starts a human-versus-human match from the menu.
+- `versus-cpu-menu` starts a stock match against the CPU from the menu at Easy, Normal, or Hard.
 - `versus-script` moves a fighter from an input array and records positions.
 - `cpu-approach` makes the CPU close distance, attack, and shield.
 - `cpu-recover-near` brings a CPU back from just off the side of the stage.
@@ -14,10 +15,10 @@ Local versus starts a stock match between two human fighters. The CPU brain is t
 
 ## How to get to it (user POV)
 
-- On a fresh profile, choose Modern or Classic, then choose Local VS. The press id is `versus`. P2 is human.
-- There is no Versus CPU item. Choosing Story is the menu path that enables a CPU opponent. That path is `story.md`.
+- On a fresh profile, choose Modern or Classic, then choose Local VS. The press id is `versus`. Both fighters are human.
+- Choose Versus CPU for a human versus the CPU on the versus stage. The press id is `versus-cpu`. P2 is the CPU. Press `cpu-easy`, `cpu-normal`, or `cpu-hard` before that to set the difficulty. The default is normal.
 - Keyboard: both styles move P1 with WASD. Modern binds J/K/I/U/L/H. Classic binds J/K/L/U/I and blocks by holding back. P2 uses the second keyboard layout. Those keys are not how this harness injects input. The harness presses the named actions directly.
-- Easy, normal, and hard are `--p1-cpu-difficulty` and `--p2-cpu-difficulty`. Omitting them leaves normal.
+- Easy, normal, and hard are also `--p1-cpu-difficulty` and `--p2-cpu-difficulty` on a scripted run. Omitting those flags leaves normal.
 
 ## Driving it with ffc.sh
 
@@ -27,6 +28,8 @@ Preconditions:
 - Evidence paths are outside `.ffc-home/`.
 
 - **Open versus.** Choose Modern, then Local VS. Run `bash scripts/ffc.sh ui --press first-launch-modern --press versus --out /tmp/ffc-versus-ui.json`. The second step uses press id `versus` and its visible text is `Local VS`. `scene` is `Main`, `match_mode` is `vs`, and both `p1_is_ai` and `p2_is_ai` are false.
+- **Versus CPU.** Choose Modern, then Versus CPU. Run `bash scripts/ffc.sh ui --press first-launch-modern --press versus-cpu --out /tmp/ffc-versus-cpu-ui.json`. The second step uses press id `versus-cpu` and its visible text is `Versus CPU`. `scene` is `Main`, `match_mode` is `cpu`, `p1_is_ai` is false, `p2_is_ai` is true, `p2_cpu_difficulty` is `normal`, `stocks` is 3, and `timer_enabled` is true.
+- **Menu difficulty.** Run that command with `--press cpu-easy`, `--press cpu-normal`, or `--press cpu-hard` before `--press versus-cpu`. `p2_cpu_difficulty` matches that press. The difficulty button text is `Easy`, `Normal`, or `Hard`, and the button is not disabled.
 - **Script a walk.** Run `bash scripts/ffc.sh run --seed 7 --mode local --frames 40 --p1 elon_mvsk --p2 mark_zuck --input scripts/driver/examples/walk-right.json --out /tmp/ffc-walk.jsonl`. P2 `x` increases across frames and `on_floor` becomes true after the opening fall.
 - **CPU approaches and attacks.** Run `bash scripts/ffc.sh run --seed 8 --mode cpu --frames 240 --p1 elon_mvsk --p2 mark_zuck --setup-p1-x 400 --setup-p1-y 300 --setup-p2-x 460 --setup-p2-y 300 --p1-control script --p2-control cpu --input scripts/driver/examples/cpu-punish.json --out /tmp/ffc-cpu.jsonl`. P2 `is_ai` is true. Frame 0 has P2 `state` `attack` at `x` 460.0. Frame 168 has P2 `state` `attack` at `x` 281.3.
 - **CPU dodges.** Run the same command with `--seed 4` and `--frames 140`. At frame 125 P1 `state` is `attack` and `attack_phase` is `recovery`. P2 `state` is `dodge` at `x` 418.5.
@@ -46,4 +49,4 @@ Preconditions:
 - An air dodge that is still running inside the ledge-grab box ends so the grab can happen. A spawn at `y` 480 used to fall through that box and lose the stock.
 - A CPU dropped under the stage jumps toward the lip and air-dodges inward. Do not read an old log that loses the stock as this brain.
 - The CPU will not dash or lunge off the lip on its own. An outward dash that would end past the lip is cancelled.
-- Easy, normal, and hard live in one table on `CpuMind`: reaction delay, aggression, and mistake rate. Recovery still aims at the stage on every difficulty. There is no menu control for the table.
+- Easy, normal, and hard live in one table on `CpuMind`: reaction delay, aggression, and mistake rate. Recovery still aims at the stage on every difficulty. Versus CPU and the Easy, Normal, and Hard buttons set that table for a menu match. A driver run clears the menu difficulty key before the match, so a leftover menu choice does not change the seed-11 cpu hash.

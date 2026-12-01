@@ -21,6 +21,7 @@ const MENU_ROUTE_ICON_PATHS := {
 	"guided": "res://assets/sprites/ui/icon_guided.png",
 	"story": "res://assets/sprites/ui/icon_story.png",
 	"versus": "res://assets/sprites/ui/icon_versus.png",
+	"versus_cpu": "res://assets/sprites/ui/icon_versus.png",
 	"training": "res://assets/sprites/ui/icon_training.png"
 }
 const MENU_CONTROL_ICON_PATHS := {
@@ -68,6 +69,17 @@ const MENU_ROUTE_CARD_CONFIG := [
 		"best_fallback": "Two local players",
 		"next_key": "MENU_ROUTE_PREVIEW_VS_NEXT",
 		"next_fallback": "Immediate sparring match"
+	},
+	{
+		"id": "versus_cpu",
+		"title_key": "MENU_SUMMARY_ROUTE_VERSUS_CPU",
+		"title_fallback": "Versus CPU",
+		"desc_key": "MENU_SUMMARY_ROUTE_VERSUS_CPU_HINT",
+		"desc_fallback": "A human fights the CPU on the versus stage at the chosen difficulty.",
+		"best_key": "MENU_ROUTE_PREVIEW_VERSUS_CPU_BEST",
+		"best_fallback": "Human versus CPU",
+		"next_key": "MENU_ROUTE_PREVIEW_VERSUS_CPU_NEXT",
+		"next_fallback": "Versus stage at the chosen difficulty"
 	},
 	{
 		"id": "training",
@@ -172,6 +184,7 @@ var summary_slot_cards := {"p1": {}, "p2": {}}
 var summary_slot_badge_labels := {"p1": {}, "p2": {}}
 var summary_slot_grids := {"p1": null, "p2": null}
 var current_route_preview_id := "guided"
+var cpu_difficulty_id := "normal"
 var guided_hint_label: Label
 var route_preview_icon_rect: TextureRect
 var route_preview_mode_label: Label
@@ -194,6 +207,11 @@ var route_preview_footer_label: Label
 @onready var p2_profile_label := $CenterPanel/P2ProfileLabel
 @onready var mode_step_label := $CenterPanel/ModeStepLabel
 @onready var versus_button := $CenterPanel/VersusButton
+@onready var versus_cpu_button := $CenterPanel/VersusCpuButton
+@onready var cpu_difficulty_label := $CenterPanel/CpuDifficultyLabel
+@onready var cpu_easy_button := $CenterPanel/CpuEasyButton
+@onready var cpu_normal_button := $CenterPanel/CpuNormalButton
+@onready var cpu_hard_button := $CenterPanel/CpuHardButton
 @onready var story_button := $CenterPanel/StoryButton
 @onready var training_button := $CenterPanel/TrainingButton
 @onready var guided_start_button := $CenterPanel/GuidedStartButton
@@ -229,6 +247,10 @@ func _ready() -> void:
 		TranslationServer.set_locale("en")
 	_apply_runtime_skin()
 	versus_button.pressed.connect(_on_versus_pressed)
+	versus_cpu_button.pressed.connect(_on_versus_cpu_pressed)
+	cpu_easy_button.pressed.connect(func(): _set_cpu_difficulty("easy"))
+	cpu_normal_button.pressed.connect(func(): _set_cpu_difficulty("normal"))
+	cpu_hard_button.pressed.connect(func(): _set_cpu_difficulty("hard"))
 	story_button.pressed.connect(_on_story_pressed)
 	training_button.pressed.connect(_on_training_pressed)
 	guided_start_button.pressed.connect(_on_guided_start_pressed)
@@ -237,6 +259,7 @@ func _ready() -> void:
 	_bind_route_preview_button(guided_start_button, "guided")
 	_bind_route_preview_button(story_button, "story")
 	_bind_route_preview_button(versus_button, "versus")
+	_bind_route_preview_button(versus_cpu_button, "versus_cpu")
 	_bind_route_preview_button(training_button, "training")
 	lang_en_button.pressed.connect(func(): _set_locale("en"))
 	lang_zh_button.pressed.connect(func(): _set_locale("zh"))
@@ -295,6 +318,7 @@ func _apply_runtime_skin() -> void:
 	UiSkinStore.apply_button_skin(guided_start_button, MENU_BUTTON_WARM_PALETTE)
 	UiSkinStore.apply_button_skin(story_button, MENU_BUTTON_STORY_PALETTE)
 	UiSkinStore.apply_button_skin(versus_button, MENU_BUTTON_VERSUS_PALETTE)
+	UiSkinStore.apply_button_skin(versus_cpu_button, MENU_BUTTON_VERSUS_PALETTE)
 	UiSkinStore.apply_button_skin(training_button, MENU_BUTTON_PRIMARY_PALETTE)
 	UiSkinStore.apply_button_skin(first_launch_modern_button, MENU_BUTTON_PRIMARY_PALETTE)
 	for button in [
@@ -340,8 +364,13 @@ func _apply_menu_typography() -> void:
 	p1_summary_body_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	p2_summary_body_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	guided_start_button.add_theme_font_size_override("font_size", 15)
-	for button in [story_button, versus_button, training_button, control_style_button, advanced_toggle_button]:
+	for button in [story_button, versus_button, versus_cpu_button, training_button, control_style_button, advanced_toggle_button]:
 		button.add_theme_font_size_override("font_size", 14)
+	for button in [cpu_easy_button, cpu_normal_button, cpu_hard_button]:
+		button.add_theme_font_size_override("font_size", 13)
+	cpu_difficulty_label.add_theme_font_size_override("font_size", 12)
+	cpu_difficulty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cpu_difficulty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if route_preview_mode_label:
 		route_preview_mode_label.add_theme_font_size_override("font_size", 18)
 	if route_preview_tag_label:
@@ -410,6 +439,7 @@ func _assign_menu_button_icons() -> void:
 	guided_start_button.icon = _load_ui_texture(MENU_ROUTE_ICON_PATHS["guided"], Vector2i(24, 24), Color(1.0, 0.84, 0.47, 1.0))
 	story_button.icon = _load_ui_texture(MENU_ROUTE_ICON_PATHS["story"], Vector2i(24, 24), Color(1.0, 0.83, 0.43, 1.0))
 	versus_button.icon = _load_ui_texture(MENU_ROUTE_ICON_PATHS["versus"], Vector2i(24, 24), Color(1.0, 0.60, 0.48, 1.0))
+	versus_cpu_button.icon = _load_ui_texture(MENU_ROUTE_ICON_PATHS["versus_cpu"], Vector2i(24, 24), Color(1.0, 0.60, 0.48, 1.0))
 	training_button.icon = _load_ui_texture(MENU_ROUTE_ICON_PATHS["training"], Vector2i(24, 24), Color(0.42, 0.84, 1.0, 1.0))
 	first_launch_classic_button.icon = _load_ui_texture(MENU_CONTROL_ICON_PATHS[GameSettingsStore.CONTROL_PRESET_CLASSIC], Vector2i(24, 24), Color(1.0, 0.83, 0.43, 1.0))
 	first_launch_modern_button.icon = _load_ui_texture(MENU_CONTROL_ICON_PATHS[GameSettingsStore.CONTROL_PRESET_MODERN], Vector2i(24, 24), Color(0.42, 0.84, 1.0, 1.0))
@@ -667,6 +697,16 @@ func _on_versus_pressed() -> void:
 	SessionStateStore.set_value(SessionKeysStore.ONBOARDING_ENTRY_POINT, "vs")
 	get_tree().change_scene_to_file(VS_SCENE_PATH)
 
+func _on_versus_cpu_pressed() -> void:
+	_clear_onboarding_replay_session_flags()
+	_store_character_selection("cpu")
+	SessionStateStore.set_value(SessionKeysStore.ONBOARDING_ENTRY_POINT, "cpu")
+	get_tree().change_scene_to_file(VS_SCENE_PATH)
+
+func _set_cpu_difficulty(id: String) -> void:
+	cpu_difficulty_id = id
+	_refresh_text()
+
 func _on_story_pressed() -> void:
 	_clear_onboarding_replay_session_flags()
 	_store_character_selection("story")
@@ -702,7 +742,7 @@ func _refresh_text() -> void:
 	else:
 		subtitle_label.text = _resolve_menu_text(
 			"MENU_SUBTITLE_SIMPLE",
-			"Pick your fighter, then jump straight into Guided Start, Story, VS, or Training."
+			"Pick your fighter, then jump straight into Guided Start, Story, VS, Versus CPU, or Training."
 		)
 	quick_start_label.text = _resolve_menu_text(
 		"MENU_QUICK_START_LABEL",
@@ -719,6 +759,8 @@ func _refresh_text() -> void:
 		"Guided Start (Recommended)" if not onboarding_completed else "Guided Start (Training)"
 	)
 	versus_button.text = tr("MENU_VERSUS")
+	versus_cpu_button.text = _resolve_menu_text("MENU_VERSUS_CPU", "Versus CPU")
+	_refresh_cpu_difficulty_buttons()
 	story_button.text = _resolve_menu_text("MENU_STORY_AUTO_RIVAL_BUTTON", "Story (Auto Rival)")
 	training_button.text = tr("MENU_TRAINING")
 	control_style_label.text = tr("MENU_CONTROL_STYLE")
@@ -753,6 +795,10 @@ func _refresh_text() -> void:
 	lang_en_button.disabled = not main_menu_interactive or locale.begins_with("en")
 	lang_zh_button.disabled = not main_menu_interactive or locale.begins_with("zh")
 	versus_button.disabled = not main_menu_interactive
+	versus_cpu_button.disabled = not main_menu_interactive
+	cpu_easy_button.disabled = not main_menu_interactive
+	cpu_normal_button.disabled = not main_menu_interactive
+	cpu_hard_button.disabled = not main_menu_interactive
 	story_button.disabled = not main_menu_interactive
 	training_button.disabled = not main_menu_interactive
 	guided_start_button.disabled = not main_menu_interactive
@@ -1036,6 +1082,10 @@ func _store_character_selection(match_mode: String) -> void:
 	var p1_character: Dictionary = character_options[p1_index]
 	var p2_character: Dictionary = character_options[p2_index]
 	SessionStateStore.set_value(SessionKeysStore.MATCH_MODE, match_mode)
+	if match_mode == "cpu":
+		SessionStateStore.set_value(SessionKeysStore.P2_CPU_DIFFICULTY, cpu_difficulty_id)
+	else:
+		SessionStateStore.clear_keys(PackedStringArray([SessionKeysStore.P2_CPU_DIFFICULTY]))
 	SessionStateStore.set_value(SessionKeysStore.PLAYER_1_ID, str(p1_character.get("id", "")))
 	SessionStateStore.set_value(SessionKeysStore.PLAYER_2_ID, str(p2_character.get("id", "")))
 	SessionStateStore.set_value(SessionKeysStore.PLAYER_1_TABLE_PATH, str(p1_character.get("attack_table_path", "")))
@@ -1184,6 +1234,10 @@ func _on_first_launch_preset_selected(preset: String) -> void:
 func _set_main_menu_interactive(enabled: bool) -> void:
 	main_menu_interactive = enabled
 	versus_button.disabled = not enabled
+	versus_cpu_button.disabled = not enabled
+	cpu_easy_button.disabled = not enabled
+	cpu_normal_button.disabled = not enabled
+	cpu_hard_button.disabled = not enabled
 	story_button.disabled = not enabled
 	training_button.disabled = not enabled
 	guided_start_button.disabled = not enabled
@@ -1403,8 +1457,8 @@ func _refresh_advanced_setup_visibility() -> void:
 func _apply_focus_layout() -> void:
 	_set_control_rect(title_label, 24.0, 18.0, 336.0, 50.0)
 	_set_control_rect(subtitle_label, 24.0, 54.0, 336.0, 100.0)
-	_set_root_control_rect(advanced_toggle_button, -112.0, 294.0, 112.0, 326.0)
-	_set_root_control_rect(advanced_hint_label, -120.0, 330.0, 120.0, 348.0)
+	_set_root_control_rect(advanced_toggle_button, 196.0, -334.0, 364.0, -306.0)
+	_set_root_control_rect(advanced_hint_label, 196.0, -304.0, 364.0, -276.0)
 	if advanced_setup_expanded:
 		_set_control_rect(guided_start_button, 36.0, 112.0, 324.0, 152.0)
 		_set_control_rect(p1_character_label, 50.0, 168.0, 310.0, 186.0)
@@ -1412,18 +1466,23 @@ func _apply_focus_layout() -> void:
 		_set_control_rect(p1_loadout_label, 50.0, 236.0, 310.0, 254.0)
 		_set_control_rect(p1_loadout_option, 50.0, 260.0, 310.0, 292.0)
 		_set_control_rect(p1_profile_label, 50.0, 304.0, 310.0, 344.0)
-		_set_control_rect(story_button, 50.0, 364.0, 310.0, 398.0)
-		_set_control_rect(versus_button, 50.0, 410.0, 310.0, 444.0)
-		_set_control_rect(training_button, 50.0, 456.0, 310.0, 490.0)
-		_set_control_rect(p2_character_label, 50.0, 512.0, 170.0, 530.0)
-		_set_control_rect(control_style_label, 190.0, 512.0, 310.0, 530.0)
-		_set_control_rect(p2_character_option, 50.0, 536.0, 170.0, 566.0)
-		_set_control_rect(control_style_button, 190.0, 536.0, 310.0, 566.0)
-		_set_control_rect(p2_loadout_option, 50.0, 574.0, 170.0, 604.0)
-		_set_control_rect(window_mode_option, 190.0, 574.0, 310.0, 604.0)
-		_set_control_rect(lang_en_button, 50.0, 612.0, 108.0, 640.0)
-		_set_control_rect(lang_zh_button, 112.0, 612.0, 170.0, 640.0)
-		_set_control_rect(resolution_option, 190.0, 612.0, 310.0, 640.0)
+		_set_control_rect(story_button, 50.0, 348.0, 310.0, 382.0)
+		_set_control_rect(versus_button, 50.0, 386.0, 310.0, 420.0)
+		_set_control_rect(versus_cpu_button, 50.0, 424.0, 310.0, 458.0)
+		_set_control_rect(training_button, 50.0, 462.0, 310.0, 496.0)
+		_set_control_rect(cpu_difficulty_label, 50.0, 500.0, 310.0, 516.0)
+		_set_control_rect(cpu_easy_button, 50.0, 520.0, 132.0, 550.0)
+		_set_control_rect(cpu_normal_button, 138.0, 520.0, 220.0, 550.0)
+		_set_control_rect(cpu_hard_button, 226.0, 520.0, 310.0, 550.0)
+		_set_control_rect(p2_character_label, 50.0, 554.0, 170.0, 572.0)
+		_set_control_rect(control_style_label, 190.0, 554.0, 310.0, 572.0)
+		_set_control_rect(p2_character_option, 50.0, 576.0, 170.0, 606.0)
+		_set_control_rect(control_style_button, 190.0, 576.0, 310.0, 606.0)
+		_set_control_rect(p2_loadout_option, 50.0, 610.0, 170.0, 640.0)
+		_set_control_rect(window_mode_option, 190.0, 610.0, 310.0, 640.0)
+		_set_control_rect(lang_en_button, 50.0, 644.0, 108.0, 674.0)
+		_set_control_rect(lang_zh_button, 112.0, 644.0, 170.0, 674.0)
+		_set_control_rect(resolution_option, 190.0, 644.0, 310.0, 674.0)
 		return
 	_set_control_rect(quick_start_label, 50.0, 110.0, 310.0, 128.0)
 	_set_control_rect(guided_start_button, 32.0, 138.0, 328.0, 192.0)
@@ -1437,6 +1496,31 @@ func _apply_focus_layout() -> void:
 	_set_control_rect(story_button, 50.0, 426.0, 310.0, 462.0)
 	_set_control_rect(versus_button, 50.0, 474.0, 310.0, 510.0)
 	_set_control_rect(training_button, 50.0, 522.0, 310.0, 558.0)
+	_set_control_rect(versus_cpu_button, 50.0, 566.0, 310.0, 602.0)
+	_set_control_rect(cpu_difficulty_label, 50.0, 608.0, 310.0, 624.0)
+	_set_control_rect(cpu_easy_button, 50.0, 626.0, 132.0, 658.0)
+	_set_control_rect(cpu_normal_button, 138.0, 626.0, 220.0, 658.0)
+	_set_control_rect(cpu_hard_button, 226.0, 626.0, 310.0, 658.0)
+
+func _refresh_cpu_difficulty_buttons() -> void:
+	cpu_difficulty_label.text = _resolve_menu_text("MENU_CPU_DIFFICULTY", "CPU Difficulty")
+	var labels := {
+		"easy": _resolve_menu_text("MENU_CPU_EASY", "Easy"),
+		"normal": _resolve_menu_text("MENU_CPU_NORMAL", "Normal"),
+		"hard": _resolve_menu_text("MENU_CPU_HARD", "Hard")
+	}
+	var buttons := {
+		"easy": cpu_easy_button,
+		"normal": cpu_normal_button,
+		"hard": cpu_hard_button
+	}
+	for difficulty_id in ["easy", "normal", "hard"]:
+		var button := buttons[difficulty_id] as Button
+		if button == null:
+			continue
+		button.text = str(labels[difficulty_id])
+		var palette := MENU_BUTTON_PRIMARY_PALETTE if difficulty_id == cpu_difficulty_id else MENU_BUTTON_SECONDARY_PALETTE
+		UiSkinStore.apply_button_skin(button, palette)
 
 func _set_control_rect(control: Control, left: float, top: float, right: float, bottom: float) -> void:
 	if control == null:
