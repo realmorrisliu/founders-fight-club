@@ -309,14 +309,14 @@ IDLE = [
 	pose(bob=-1, sway=0, breath=1, front_upper=9, front_bend=15, back_upper=-17, back_bend=-11),
 ]
 
-# Contact, down, pass, then the other foot. Bob drops on the down frame and rises on the pass.
+# Legs lead. Arms and lean arrive a frame later, and the body drops on the planted foot.
 WALK = [
-	pose(bob=1, sway=-2, front_thigh=52, front_knee=6, back_thigh=-46, back_knee=22, front_upper=-40, front_bend=-28, back_upper=36, back_bend=18),
-	pose(bob=3, sway=-1, front_thigh=24, front_knee=58, back_thigh=-16, back_knee=36, front_upper=-18, front_bend=-14, back_upper=20, back_bend=14),
-	pose(bob=-2, sway=1, front_thigh=-4, front_knee=14, back_thigh=8, back_knee=46, front_upper=8, front_bend=10, back_upper=-8, back_bend=-10),
-	pose(bob=1, sway=2, front_thigh=-50, front_knee=8, back_thigh=48, back_knee=18, front_upper=40, front_bend=22, back_upper=-36, back_bend=-20),
-	pose(bob=3, sway=1, front_thigh=-20, front_knee=36, back_thigh=22, back_knee=56, front_upper=20, front_bend=14, back_upper=-16, back_bend=-12),
-	pose(bob=-2, sway=-1, front_thigh=10, front_knee=28, back_thigh=-6, back_knee=12, front_upper=-8, front_bend=6, back_upper=10, back_bend=8),
+	pose(bob=2, sway=-2, front_thigh=52, front_knee=6, back_thigh=-46, back_knee=22, front_upper=-14, front_bend=-6, back_upper=16, back_bend=8),
+	pose(bob=6, sway=-1, front_thigh=24, front_knee=58, back_thigh=-16, back_knee=36, front_upper=-36, front_bend=-16, back_upper=32, back_bend=14),
+	pose(bob=-3, sway=1, front_thigh=-4, front_knee=14, back_thigh=8, back_knee=46, front_upper=-22, front_bend=-8, back_upper=20, back_bend=8),
+	pose(bob=2, sway=2, front_thigh=-50, front_knee=8, back_thigh=48, back_knee=18, front_upper=12, front_bend=6, back_upper=-14, back_bend=-8),
+	pose(bob=6, sway=1, front_thigh=-20, front_knee=36, back_thigh=22, back_knee=56, front_upper=34, front_bend=14, back_upper=-30, back_bend=-12),
+	pose(bob=-3, sway=-1, front_thigh=10, front_knee=28, back_thigh=-6, back_knee=12, front_upper=16, front_bend=6, back_upper=-14, back_bend=-6),
 ]
 
 LIGHT = [
