@@ -267,6 +267,9 @@ def pose(
 	punch=False,
 	heavy_blow=False,
 	reach=None,
+	root=0,
+	wince=False,
+	tuck=0,
 ):
 	return {
 		"bob": bob,
@@ -293,6 +296,9 @@ def pose(
 		"punch": punch,
 		"heavy_blow": heavy_blow,
 		"reach": reach,
+		"root": root,
+		"wince": wince,
+		"tuck": tuck,
 	}
 
 
@@ -359,13 +365,23 @@ BLOCK = [
 ]
 
 HIT_LIGHT = [
-	pose(lift=2, lean=-8, sway=1, front_upper=-28, front_bend=16, back_upper=-40, back_bend=-8, front_thigh=18, front_knee=8, back_thigh=-14, head_extra=1),
-	pose(bob=1, lean=-4, front_upper=6, front_bend=14, back_upper=-12, front_thigh=8, back_thigh=-4),
+	pose(root=17, lean=-32, sway=-1, bob=1, front_upper=-120, front_bend=18, back_upper=204, back_bend=-10, front_thigh=16, front_knee=72, back_thigh=-10, back_knee=16, head_extra=-2, arm=12, hem=16, tuck=8, wince=True),
+	pose(root=14, lean=-26, sway=-1, front_upper=-108, front_bend=16, back_upper=194, back_bend=-10, front_thigh=14, front_knee=64, back_thigh=-8, back_knee=14, head_extra=-1, arm=12, hem=18, tuck=7, wince=True),
 ]
 
 HIT_HEAVY = [
 	pose(lift=6, lean=-8, sway=1, front_upper=-36, front_bend=16, back_upper=-48, back_bend=-8, front_thigh=28, front_knee=10, back_thigh=-18, head_extra=1, neck=34),
 	pose(lift=3, lean=-8, sway=1, front_upper=-16, front_bend=20, back_upper=-40, back_bend=-8, front_thigh=16, front_knee=20, back_thigh=-12, head_extra=1),
+]
+
+STEVE_HIT_LIGHT = [
+	pose(root=8, lean=-32, sway=-1, bob=1, front_upper=-120, front_bend=18, back_upper=204, back_bend=-10, front_thigh=16, front_knee=72, back_thigh=-10, back_knee=16, head_extra=-2, arm=12, wince=True),
+	pose(root=8, lean=-26, sway=-1, front_upper=-108, front_bend=16, back_upper=194, back_bend=-10, front_thigh=14, front_knee=64, back_thigh=-8, back_knee=14, head_extra=-1, arm=12, wince=True),
+]
+
+STEVE_HIT_HEAVY = [
+	pose(root=10, lift=6, lean=-38, sway=-2, front_upper=-130, front_bend=16, back_upper=210, back_bend=-8, front_thigh=40, front_knee=78, back_thigh=-4, back_knee=8, head_extra=-3, arm=12, neck=32, wince=True),
+	pose(root=10, lift=4, lean=-32, sway=-2, front_upper=-118, front_bend=14, back_upper=200, back_bend=-8, front_thigh=32, front_knee=70, back_thigh=-6, back_knee=8, head_extra=-2, arm=12, neck=32, wince=True),
 ]
 
 # Shins fold up. A shin that points down reads as a squat on the canvas floor.
@@ -612,7 +628,7 @@ def _cluster(canvas, x, y, w, h, color):
 			canvas.set(x + dx, y + dy, color)
 
 
-def _draw_elon_coat(canvas, back_shoulder, front_shoulder, hip, sway, breath, hem=26):
+def _draw_elon_coat(canvas, back_shoulder, front_shoulder, hip, sway, breath, hem=26, tuck=0):
 	bx, by = back_shoulder
 	fx, fy = front_shoulder
 	hx, hy = hip
@@ -625,25 +641,25 @@ def _draw_elon_coat(canvas, back_shoulder, front_shoulder, hip, sway, breath, he
 	canvas.paint(shade(shirt, [SHIRT, SHIRT, CYAN_DEEP, CYAN]))
 	tail = hem / 26.0
 	back = polygon_mask([
-		(bx - 8, by - 2),
+		(bx - 8 + tuck, by - 2),
 		(bx + 5, by - 5),
 		(hx - 1, hy + 2),
-		(hx - 8 + sway, hy + 16 * tail),
-		(hx - 16 + sway * 1.4, hy + hem),
-		(hx - 9, hy + 8 * tail),
+		(hx - 8 + sway + tuck, hy + 16 * tail),
+		(hx - 16 + sway * 1.4 + tuck, hy + hem),
+		(hx - 9 + tuck * 0.5, hy + 8 * tail),
 	])
 	front = polygon_mask([
 		(fx - 1, fy + 1),
-		(fx + 9 + breath, fy - 1),
-		(hx + 13 + sway * 0.3, hy + 8 * tail),
-		(hx + 16 + sway, hy + 20 * tail),
-		(hx + 8 + sway, hy + hem),
+		(fx + 9 + breath - tuck, fy - 1),
+		(hx + 13 + sway * 0.3 - tuck, hy + 8 * tail),
+		(hx + 16 + sway - tuck, hy + 20 * tail),
+		(hx + 8 + sway - tuck * 0.5, hy + hem),
 		(hx + 2, hy + 8 * tail),
 	])
 	canvas.paint(shade(back, COAT))
 	canvas.paint(shade(front, COAT))
-	canvas.paint(shade(ellipse_mask(bx - 1, by, 6.2, 4.2), COAT))
-	canvas.paint(shade(ellipse_mask(fx + 2, fy - 1, 7.2, 4.8), COAT))
+	canvas.paint(shade(ellipse_mask(bx - 1, by, max(3.2, 6.2 - tuck * 0.35), 4.2), COAT))
+	canvas.paint(shade(ellipse_mask(fx + 2, fy - 1, max(3.6, 7.2 - tuck * 0.4), 4.8), COAT))
 	collar_x = int(round(fx - 1))
 	collar_y = int(round(fy - 2))
 	_cluster(canvas, collar_x, collar_y, 6, 2, COAT[2])
@@ -652,8 +668,8 @@ def _draw_elon_coat(canvas, back_shoulder, front_shoulder, hip, sway, breath, he
 		_cluster(canvas, ox, oy, 2, 4, COAT[0])
 		_cluster(canvas, ox + 2, oy + 1, 1, 2, COAT[2])
 	hem_y = int(round(hy + hem))
-	left = int(round(hx - 16 + sway * 1.4))
-	right = int(round(hx + 15 + sway))
+	left = int(round(hx - 16 + sway * 1.4 + tuck))
+	right = int(round(hx + 15 + sway - tuck))
 	for x in range(left, right):
 		canvas.set(x, hem_y, COAT[0])
 		canvas.set(x, hem_y - 1, COAT[1] if (x + int(sway)) % 4 else COAT[2])
@@ -754,6 +770,26 @@ def _draw_face(canvas, cx, cy, kind):
 	canvas.set(x0 + 10, y0 + 9, LIP)
 
 
+def _draw_wince(canvas, cx, cy, kind):
+	cx = int(round(cx))
+	cy = int(round(cy))
+	if kind == ELON:
+		canvas.set(cx + 2, cy + 6, INK)
+		canvas.set(cx + 3, cy + 6, MOUTH)
+		canvas.set(cx + 9, cy + 6, MOUTH)
+		canvas.set(cx + 10, cy + 6, INK)
+		canvas.set(cx + 12, cy + 2, INK)
+		canvas.set(cx + 13, cy + 3, INK)
+		return
+	x0 = cx + 2
+	y0 = cy - 7
+	canvas.set(x0 + 7, y0 + 10, INK)
+	canvas.set(x0 + 8, y0 + 10, MOUTH)
+	canvas.set(x0 + 9, y0 + 10, MOUTH)
+	canvas.set(x0 + 10, y0 + 10, LIP)
+	canvas.set(x0 + 11, y0 + 10, INK)
+
+
 def _draw_rocket(canvas, hip, sway, boost):
 	hx, hy = hip
 	ox = int(round(hx - 11 + sway))
@@ -804,7 +840,7 @@ def _draw_arc(canvas, shoulder):
 def paint_frame(kind, frame_pose):
 	canvas = Canvas()
 	elon = kind == ELON
-	hip_x = 18 if elon else 22
+	hip_x = (18 if elon else 22) + int(frame_pose["root"])
 	hip_y = 64 + frame_pose["bob"] - frame_pose["lift"]
 	hip = (hip_x, hip_y)
 	lean = frame_pose["lean"]
@@ -833,7 +869,7 @@ def paint_frame(kind, frame_pose):
 	)
 
 	if elon:
-		_draw_elon_coat(canvas, back_shoulder, front_shoulder, hip, sway, breath, frame_pose["hem"])
+		_draw_elon_coat(canvas, back_shoulder, front_shoulder, hip, sway, breath, frame_pose["hem"], frame_pose["tuck"])
 	else:
 		_draw_steve_torso(canvas, back_shoulder, front_shoulder, hip, breath)
 		ridge_y = int(round(head[1] + 8))
@@ -879,6 +915,8 @@ def paint_frame(kind, frame_pose):
 		for dx, dy in ((-1, -18), (2, -17), (6, -14), (-10, -12)):
 			canvas.set(head[0] + dx, head[1] + dy, HAIR_ELON[2])
 	_draw_face(canvas, head[0], head[1], kind)
+	if frame_pose["wince"]:
+		_draw_wince(canvas, head[0], head[1], kind)
 	if frame_pose["punch"]:
 		reach = frame_pose["reach"]
 		if reach is None:
@@ -887,6 +925,12 @@ def paint_frame(kind, frame_pose):
 		outside = [point for point in canvas.pixels if point[0] < 0 or point[1] < 0 or point[0] >= W or point[1] >= H]
 		if outside:
 			raise SystemExit("punch frame leaves the canvas (%d pixels)" % len(outside))
+	if frame_pose["wince"]:
+		outside = [point for point in canvas.pixels if point[0] < 0 or point[1] < 0 or point[0] >= W or point[1] >= H]
+		if outside:
+			xs = [point[0] for point in outside]
+			ys = [point[1] for point in outside]
+			raise SystemExit("hit frame leaves the canvas (%d pixels, x %d..%d y %d..%d)" % (len(outside), min(xs), max(xs), min(ys), max(ys)))
 	_seat(canvas)
 	_rim(canvas)
 	return canvas
@@ -955,6 +999,8 @@ ELON_POSES = {
 
 STEVE_POSES = {
 	"ko": STEVE_KO,
+	"hit_light": STEVE_HIT_LIGHT,
+	"hit_heavy": STEVE_HIT_HEAVY,
 }
 
 
