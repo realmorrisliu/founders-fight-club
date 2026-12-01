@@ -8,7 +8,7 @@ Usage:
   scripts/ffc.sh doctor
   scripts/ffc.sh run --frames N --out states.jsonl [options]
   scripts/ffc.sh replay --replay match.json --out states.jsonl
-  scripts/ffc.sh ui --press versus|story|training|control-style --out ui.json
+  scripts/ffc.sh ui --press versus|versus-cpu|cpu-easy|cpu-normal|cpu-hard|story|training|control-style|lang-zh --out ui.json
   scripts/ffc.sh hash states.jsonl
 
 Options for run/replay:

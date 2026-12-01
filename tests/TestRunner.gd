@@ -43,6 +43,7 @@ func _run_smoke_suite() -> void:
 	await _test_menu_selection_session_flow()
 	await _test_character_profile_surface_in_menu_and_hud()
 	await _test_main_scene_vs_mode_local_control_flow()
+	await _test_main_scene_cpu_mode_menu_difficulty()
 	await _test_story_mode_sets_ai_opponent()
 	await _test_story_mode_round_progression_override()
 	await _test_story_mode_smash_rules_surface()
@@ -602,6 +603,47 @@ func _test_main_scene_vs_mode_local_control_flow() -> void:
 	if is_instance_valid(match_node):
 		match_node.queue_free()
 	await process_frame
+
+func _test_main_scene_cpu_mode_menu_difficulty() -> void:
+	var cases: Array[Dictionary] = [
+		{"difficulty": "hard", "set_key": true},
+		{"difficulty": "easy", "set_key": true},
+		{"difficulty": "normal", "set_key": false}
+	]
+	for case_value in cases:
+		var difficulty := str(case_value.get("difficulty", ""))
+		var set_key := bool(case_value.get("set_key", false))
+		SessionStateStore.set_value(SessionKeysStore.MATCH_MODE, "cpu")
+		if set_key:
+			SessionStateStore.set_value(SessionKeysStore.P2_CPU_DIFFICULTY, difficulty)
+		else:
+			SessionStateStore.clear_keys(PackedStringArray([SessionKeysStore.P2_CPU_DIFFICULTY]))
+		var packed := load("res://scenes/Main.tscn")
+		_assert_true(packed is PackedScene, "main scene loads for cpu menu difficulty %s" % difficulty)
+		if packed is not PackedScene:
+			continue
+		var cpu_match := (packed as PackedScene).instantiate()
+		get_root().add_child(cpu_match)
+		await process_frame
+		await process_frame
+		var cpu_p1 := cpu_match.get_node_or_null("Player1")
+		var cpu_p2 := cpu_match.get_node_or_null("Player2")
+		_assert_true(cpu_p1 != null and cpu_p2 != null, "cpu menu match resolves both fighters for %s" % difficulty)
+		if cpu_p1 != null:
+			_assert_true(not bool(cpu_p1.get("is_ai")), "cpu menu match keeps player1 human for %s" % difficulty)
+		if cpu_p2 != null:
+			_assert_true(bool(cpu_p2.get("is_ai")), "cpu menu match sets player2 ai for %s" % difficulty)
+			_assert_true(str(cpu_p2.get("cpu_difficulty_id")) == difficulty, "cpu menu match uses %s difficulty" % difficulty)
+		if set_key:
+			_assert_true(int(cpu_match.get("stock_count")) == 3, "cpu menu match uses 3 stocks for %s" % difficulty)
+			_assert_true(bool(cpu_match.get("round_timer_enabled")), "cpu menu match enables the round timer for %s" % difficulty)
+		if is_instance_valid(cpu_match):
+			cpu_match.queue_free()
+		await process_frame
+	SessionStateStore.clear_keys(PackedStringArray([
+		SessionKeysStore.MATCH_MODE,
+		SessionKeysStore.P2_CPU_DIFFICULTY
+	]))
 
 func _test_story_mode_sets_ai_opponent() -> void:
 	SessionStateStore.set_value(SessionKeysStore.MATCH_MODE, "story")

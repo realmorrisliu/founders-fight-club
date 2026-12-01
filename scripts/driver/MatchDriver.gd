@@ -17,6 +17,7 @@ const SESSION_KEYS := [
 	SessionKeysStore.PLAYER_1_LOADOUT,
 	SessionKeysStore.PLAYER_2_LOADOUT,
 	SessionKeysStore.MATCH_MODE,
+	SessionKeysStore.P2_CPU_DIFFICULTY,
 	SessionKeysStore.STORY_ROUND_INDEX,
 	SessionKeysStore.ONBOARDING_FORCE_REPLAY,
 	SessionKeysStore.ONBOARDING_ENTRY_POINT
@@ -194,6 +195,7 @@ func _apply_session(spec: Dictionary) -> void:
 		_:
 			session_mode = "vs"
 	SessionStateStore.set_value(SessionKeysStore.MATCH_MODE, session_mode)
+	SessionStateStore.clear_keys(PackedStringArray([SessionKeysStore.P2_CPU_DIFFICULTY]))
 	if mode == "story":
 		SessionStateStore.set_value(SessionKeysStore.STORY_ROUND_INDEX, 0)
 	else:

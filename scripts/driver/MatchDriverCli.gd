@@ -9,10 +9,15 @@ const MENU_BUTTONS := {
 	"first-launch-modern": "FirstLaunchControlOverlay/Panel/ModernButton",
 	"first-launch-classic": "FirstLaunchControlOverlay/Panel/ClassicButton",
 	"versus": "CenterPanel/VersusButton",
+	"versus-cpu": "CenterPanel/VersusCpuButton",
+	"cpu-easy": "CenterPanel/CpuEasyButton",
+	"cpu-normal": "CenterPanel/CpuNormalButton",
+	"cpu-hard": "CenterPanel/CpuHardButton",
 	"story": "CenterPanel/StoryButton",
 	"training": "CenterPanel/TrainingButton",
 	"advanced": "AdvancedToggleButton",
-	"control-style": "CenterPanel/ControlStyleButton"
+	"control-style": "CenterPanel/ControlStyleButton",
+	"lang-zh": "CenterPanel/LangZhButton"
 }
 
 func _initialize() -> void:
@@ -127,12 +132,12 @@ func _ui_command(args: PackedStringArray) -> void:
 		quit(1)
 		return
 	if presses.is_empty():
-		print("error: --press must be first-launch-modern, first-launch-classic, versus, story, training, or control-style")
+		print("error: --press must be first-launch-modern, first-launch-classic, versus, versus-cpu, cpu-easy, cpu-normal, cpu-hard, story, training, control-style, or lang-zh")
 		quit(1)
 		return
 	for press in presses:
 		if not MENU_BUTTONS.has(press):
-			print("error: unknown --press '%s'" % press)
+			print("error: unknown --press '%s' (first-launch-modern, first-launch-classic, versus, versus-cpu, cpu-easy, cpu-normal, cpu-hard, story, training, control-style, lang-zh)" % press)
 			quit(1)
 			return
 	var packed := load("res://scenes/Menu.tscn")
@@ -185,6 +190,11 @@ func _ui_command(args: PackedStringArray) -> void:
 		var p2 := scene.get_node_or_null("Player2")
 		record["p1_is_ai"] = _prop_bool(p1, "is_ai")
 		record["p2_is_ai"] = _prop_bool(p2, "is_ai")
+		record["p1_cpu_difficulty"] = _prop_text(p1, "cpu_difficulty_id")
+		record["p2_cpu_difficulty"] = _prop_text(p2, "cpu_difficulty_id")
+		var menu_difficulty: Variant = scene.get("cpu_difficulty_id")
+		if menu_difficulty != null:
+			record["cpu_difficulty"] = str(menu_difficulty)
 		record["training"] = _prop_bool(scene, "training_scene_enabled")
 		record["stocks"] = _prop_int(scene, "stock_count")
 		record["time_left"] = _prop_float(scene, "time_left", -1.0)
@@ -413,6 +423,14 @@ func _assign_setup(raw: Dictionary, arg: String, value: String) -> void:
 		side_setup["y"] = float(value)
 	setup[side] = side_setup
 	raw["setup"] = setup
+
+func _prop_text(node: Node, property_name: String) -> String:
+	if node == null:
+		return ""
+	var value: Variant = node.get(property_name)
+	if value == null:
+		return ""
+	return str(value)
 
 func _prop_bool(node: Node, property_name: String) -> bool:
 	if node == null:

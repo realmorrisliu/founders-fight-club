@@ -3371,6 +3371,14 @@ func _apply_session_match_mode() -> void:
 		if player_2:
 			player_2.set("is_ai", false)
 		return
+	if match_mode == "cpu":
+		if player_1:
+			player_1.set("is_ai", false)
+		if player_2:
+			player_2.set("is_ai", true)
+			if SessionStateStore.has_value(SessionKeysStore.P2_CPU_DIFFICULTY) and player_2.has_method("set_cpu_difficulty"):
+				player_2.call("set_cpu_difficulty", str(SessionStateStore.get_value(SessionKeysStore.P2_CPU_DIFFICULTY, "")))
+		return
 	if match_mode == STORY_SCENE_MODE:
 		story_mode_active = true
 		if player_1:

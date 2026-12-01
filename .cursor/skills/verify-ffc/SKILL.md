@@ -56,7 +56,7 @@ bash scripts/ffc.sh run \
 Modes:
 
 - `local` loads `scenes/Main.tscn`. Both fighters are human unless a control flag says otherwise.
-- `cpu` loads the same versus scene and sets P2 `is_ai`. The menu has no Versus CPU button. Story is the user path that fields a CPU.
+- `cpu` loads the same versus scene and sets P2 `is_ai`. The menu Versus CPU button starts that match. Story fields the CPU rival on the story ladder.
 - `story` loads `scenes/Story.tscn`. P2 is the CPU rival from the story roster.
 - `training` loads `scenes/Training.tscn`. The timer is off. P2 is a training dummy, not the story CPU.
 
