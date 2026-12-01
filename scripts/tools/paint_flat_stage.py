@@ -157,87 +157,150 @@ def _window(pixels, x, y, lit):
 def _slot(pixels, x, y, w, h, kind):
 	fill_rect(pixels, x, y, w, h, INK)
 	color = GLASS_LIT if kind == 1 else GLASS_COOL if kind == 2 else GLASS
-	fill_rect(pixels, x + 1, y + 1, w - 2, h - 2, color)
-	if kind == 1 and w > 4 and h > 3:
-		setp(pixels, x + 1, y + 1, GLASS_HOT)
-		setp(pixels, x + 2, y + 1, GLASS_HOT)
+	fill_rect(pixels, x + 1, y + 1, max(1, w - 2), max(1, h - 2), color)
+	if kind == 1 and w > 5 and h > 4:
+		fill_rect(pixels, x + 1, y + 1, max(2, w // 3), 2, GLASS_HOT)
+
+
+def _opens(pixels, openings):
+	for x, y, w, h, kind in openings:
+		_slot(pixels, x, y, w, h, kind)
 
 
 def _left_tower(pixels):
 	shade = rgb("#24364e")
 	face = rgb("#3c5270")
+	bay = rgb("#4a6486")
 	crown = rgb("#5a7090")
 	fill_rect(pixels, 252, 226, 62, 94, face)
+	fill_rect(pixels, 292, 226, 22, 94, bay)
 	fill_rect(pixels, 252, 226, 9, 94, shade)
 	fill_rect(pixels, 264, 200, 28, 28, crown)
 	hline(pixels, 248, 226, 70, TRIM)
 	hline(pixels, 260, 200, 36, TRIM)
 	fill_rect(pixels, 286, 188, 6, 14, shade)
 	hline(pixels, 284, 188, 10, TRIM)
-	fill_rect(pixels, 258, 248, 48, 3, rgb("#6a5438"))
-	_slot(pixels, 268, 206, 16, 7, 1)
-	_slot(pixels, 258, 234, 5, 11, 0)
-	_slot(pixels, 278, 238, 9, 6, 2)
-	_room(pixels, 260, 256, "warm")
-	_slot(pixels, 292, 278, 8, 14, 0)
-	_switchback(pixels, 304, 228)
+	_opens(pixels, (
+		(270, 206, 12, 8, 1),
+		(254, 234, 5, 12, 0),
+		(262, 230, 8, 14, 0),
+		(274, 232, 11, 7, 1),
+		(288, 228, 6, 16, 2),
+		(298, 234, 8, 9, 0),
+		(254, 256, 5, 10, 2),
+		(264, 246, 13, 8, 2),
+		(280, 248, 5, 9, 0),
+		(288, 244, 10, 7, 1),
+		(300, 248, 6, 8, 0),
+		(262, 296, 9, 10, 1),
+		(274, 294, 6, 14, 0),
+		(284, 298, 12, 7, 2),
+		(300, 294, 6, 12, 1),
+		(262, 310, 7, 8, 0),
+		(274, 308, 11, 6, 2),
+		(290, 312, 8, 6, 1),
+	))
+	_room(pixels, 262, 258, 44, 34, "warm")
+	_fire_escape(pixels, 306, 230)
 	_tree(pixels, 264, 200)
 
 
 def _right_tower(pixels):
 	shade = rgb("#2a3c56")
 	face = rgb("#465c7c")
+	lower = rgb("#3a5270")
 	crown = rgb("#6c84a4")
 	fill_rect(pixels, 632, 218, 76, 102, face)
+	fill_rect(pixels, 632, 268, 76, 52, lower)
 	fill_rect(pixels, 700, 218, 8, 102, shade)
 	fill_rect(pixels, 656, 188, 40, 32, crown)
 	hline(pixels, 628, 218, 84, TRIM)
 	hline(pixels, 652, 188, 48, TRIM)
 	fill_rect(pixels, 682, 170, 2, 20, TRIM)
 	hline(pixels, 676, 170, 14, rgb("#d5e0ec"))
-	fill_rect(pixels, 640, 252, 52, 3, rgb("#6a5438"))
-	_slot(pixels, 662, 196, 18, 6, 1)
-	_slot(pixels, 690, 198, 4, 12, 0)
-	_slot(pixels, 638, 228, 7, 16, 2)
-	_slot(pixels, 652, 232, 11, 5, 0)
-	_room(pixels, 668, 260, "cool")
-	_slot(pixels, 640, 286, 14, 8, 1)
+	_opens(pixels, (
+		(660, 194, 16, 8, 1),
+		(682, 192, 5, 16, 0),
+		(636, 224, 8, 16, 2),
+		(648, 226, 14, 6, 0),
+		(636, 244, 7, 14, 0),
+		(646, 248, 9, 8, 1),
+		(658, 242, 6, 16, 2),
+		(668, 250, 8, 8, 0),
+		(680, 244, 10, 7, 1),
+		(694, 248, 5, 12, 0),
+		(636, 296, 11, 8, 1),
+		(650, 294, 6, 14, 0),
+		(660, 298, 13, 7, 2),
+		(676, 294, 8, 11, 1),
+		(688, 300, 10, 8, 0),
+		(636, 310, 8, 8, 0),
+		(648, 308, 12, 6, 1),
+		(664, 312, 7, 6, 2),
+		(676, 308, 9, 8, 0),
+		(690, 310, 6, 7, 1),
+		(694, 270, 5, 18, 2),
+	))
+	_sign(pixels, 664, 222)
+	_room(pixels, 638, 260, 52, 32, "cool")
 	_tree(pixels, 636, 218)
 
 
-def _room(pixels, x, y, kind):
-	warm = rgb("#f0c48a")
-	wall = rgb("#c48a58") if kind == "warm" else rgb("#245868")
-	fill_rect(pixels, x, y, 30, 20, INK)
-	fill_rect(pixels, x + 1, y + 1, 28, 18, wall)
-	fill_rect(pixels, x + 2, y + 2, 26, 10, warm if kind == "warm" else rgb("#7ec4c8"))
-	setp(pixels, x + 3, y + 3, GLASS_HOT)
-	setp(pixels, x + 4, y + 3, GLASS_HOT)
-	fill_rect(pixels, x + 3, y + 4, 2, 4, LANTERN)
-	fill_rect(pixels, x + 16, y + 8, 10, 6, WOOD_DARK)
-	hline(pixels, x + 15, y + 8, 12, rgb("#e8d2a4"))
-	fill_rect(pixels, x + 22, y + 4, 4, 5, LEAF[1])
-	setp(pixels, x + 23, y + 3, LEAF[2])
-	if kind == "cool":
-		fill_rect(pixels, x + 2, y + 2, 4, 10, rgb("#d8eef0"))
+def _sign(pixels, x, y):
+	fill_rect(pixels, x, y, 32, 16, INK)
+	fill_rect(pixels, x + 2, y + 2, 28, 12, rgb("#143c3a"))
+	fill_rect(pixels, x + 4, y + 4, 8, 8, TILE_LIT)
+	fill_rect(pixels, x + 14, y + 4, 5, 8, LANTERN)
+	fill_rect(pixels, x + 21, y + 4, 7, 8, rgb("#e8d2a4"))
+	vline(pixels, x + 15, y + 16, 6, TRIM_DARK)
 
 
-def _switchback(pixels, x, y):
-	rail = rgb("#d5dee8")
-	dark = rgb("#4e5c6c")
-	tread = rgb("#f4f7fb")
-	for index, landing in enumerate((0, 28, 56)):
-		fill_rect(pixels, x, y + landing, 22, 4, rail)
-		hline(pixels, x, y + landing + 3, 22, dark)
-		vline(pixels, x + 1, y + landing - 4, 5, rail)
-		vline(pixels, x + 20, y + landing - 4, 5, rail)
+def _room(pixels, x, y, w, h, kind):
+	glow = rgb("#f2c48a") if kind == "warm" else rgb("#8fd0d4")
+	wall = rgb("#c4844c") if kind == "warm" else rgb("#1c4854")
+	fill_rect(pixels, x, y, w, h, INK)
+	fill_rect(pixels, x + 2, y + 2, w - 4, h - 4, wall)
+	fill_rect(pixels, x + 2, y + 2, w - 4, h // 2, glow)
+	fill_rect(pixels, x + w // 3, y + 2, 2, h - 4, INK)
+	fill_rect(pixels, x + 5, y + 5, 6, 9, LANTERN)
+	fill_rect(pixels, x + 6, y + 6, 4, 4, GLASS_HOT)
+	fill_rect(pixels, x + w // 2, y + h - 11, 14, 6, WOOD_DARK)
+	hline(pixels, x + w // 2 - 1, y + h - 11, 16, rgb("#e8d2a4"))
+	if kind == "warm":
+		fill_rect(pixels, x + w - 14, y + 5, 8, 11, LEAF[1])
+		fill_rect(pixels, x + w - 12, y + 7, 4, 7, LEAF[2])
+	else:
+		fill_rect(pixels, x + 2, y + 2, 7, h // 2, rgb("#e8f6f8"))
+		fill_rect(pixels, x + w - 18, y + 6, 12, 9, rgb("#101820"))
+		fill_rect(pixels, x + w - 16, y + 8, 8, 3, GLASS_COOL)
+
+
+def _fire_escape(pixels, x, y):
+	metal = rgb("#6a7888")
+	dark = rgb("#242c36")
+	edge = rgb("#9aa8b6")
+	fill_rect(pixels, x, y, 3, 80, dark)
+	fill_rect(pixels, x + 22, y, 3, 80, dark)
+	for index, landing in enumerate((2, 28, 54)):
+		fill_rect(pixels, x, y + landing, 25, 5, metal)
+		hline(pixels, x, y + landing, 25, edge)
+		hline(pixels, x, y + landing + 4, 25, dark)
+		hline(pixels, x, y + landing - 5, 25, edge)
+		hline(pixels, x, y + landing - 4, 25, dark)
+		for post in (1, 8, 16, 23):
+			vline(pixels, x + post, y + landing - 5, 5, metal)
 		if index == 2:
 			break
-		for step in range(6):
-			sx = x + 1 + step * 3 if index % 2 == 0 else x + 17 - step * 3
-			sy = y + landing + 4 + step * 4
-			fill_rect(pixels, sx, sy, 4, 4, tread)
-			hline(pixels, sx, sy + 3, 4, dark)
+		for step in range(5):
+			sx = x + 4 + step * 3 if index % 2 == 0 else x + 15 - step * 3
+			sy = y + landing + 6 + step * 4
+			fill_rect(pixels, sx, sy, 6, 3, dark)
+			hline(pixels, sx, sy, 6, metal)
+		for step in range(18):
+			sx = x + 5 + step if index % 2 == 0 else x + 18 - step
+			sy = y + landing - 2 + step
+			setp(pixels, sx, sy, edge)
+			setp(pixels, sx, sy + 1, dark)
 
 
 def _pagoda(pixels, x, base):
