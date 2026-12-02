@@ -4754,9 +4754,44 @@ func _test_versus_result_offers_rematch_and_menu() -> void:
 		var round_index := int(story_node.get("story_round_index"))
 		if round_index + 1 < roster_size:
 			_assert_true(float(story_node.get("story_round_transition_time")) > 0.0, "a story win waits for the next rival")
+			_assert_true(story_label != null and story_label.text.contains("Next rival approaches..."), "a story win says the next rival approaches")
 		if is_instance_valid(story_node):
 			story_node.queue_free()
 		await process_frame
+	SessionStateStore.set_value(SessionKeysStore.MATCH_MODE, "story")
+	var story_loss_packed := load("res://scenes/Story.tscn")
+	_assert_true(story_loss_packed is PackedScene, "story scene loads for a story loss")
+	if story_loss_packed is PackedScene:
+		var story_loss := (story_loss_packed as PackedScene).instantiate()
+		get_root().add_child(story_loss)
+		await process_frame
+		await process_frame
+		await _spend_p1_last_stock(story_loss)
+		var loss_rematch := story_loss.get_node_or_null("Hud/ResultRematchButton") as Button
+		var loss_menu := story_loss.get_node_or_null("Hud/ResultMenuButton") as Button
+		var loss_pause := story_loss.get_node_or_null("Hud/PausePanel") as CanvasItem
+		var loss_label := story_loss.get_node_or_null("Hud/ResultLabel") as Label
+		_assert_true(loss_rematch != null and loss_rematch.visible and not loss_rematch.disabled, "a story loss shows an enabled rematch button")
+		_assert_true(loss_menu != null and loss_menu.visible and not loss_menu.disabled, "a story loss shows an enabled menu button")
+		_assert_true(loss_rematch != null and loss_rematch.text == "Rematch", "a story loss rematch reads Rematch")
+		_assert_true(loss_menu != null and loss_menu.text == "Back to Menu", "a story loss menu reads Back to Menu")
+		_assert_true(loss_pause != null and not loss_pause.visible, "a story loss leaves the pause panel hidden")
+		_assert_true(loss_label != null and loss_label.text.contains("Story failed. Rematch to retry"), "a story loss says rematch to retry")
+		_assert_true(float(story_loss.get("story_round_transition_time")) == 0.0, "a story loss does not advance to the next rival")
+		var loss_lang_zh := story_loss.get_node_or_null("Hud/PausePanel/LangZhButton") as Button
+		if loss_lang_zh != null:
+			loss_lang_zh.pressed.emit()
+		TranslationServer.set_locale("zh")
+		await process_frame
+		_assert_true(loss_label != null and loss_label.text.contains("剧情失败。再战可重试"), "a story loss localizes the retry hint")
+		_assert_true(loss_rematch != null and loss_rematch.text == "再战", "a story loss rematch localizes to 再战")
+		_assert_true(loss_menu != null and loss_menu.text == "返回菜单", "a story loss menu localizes to 返回菜单")
+		_assert_true(loss_pause != null and not loss_pause.visible, "a story loss keeps the pause panel hidden after the language change")
+		TranslationServer.set_locale("en")
+		if is_instance_valid(story_loss):
+			story_loss.queue_free()
+		await process_frame
+	TranslationServer.set_locale("en")
 	SessionStateStore.clear_keys(PackedStringArray([
 		SessionKeysStore.MATCH_MODE,
 		SessionKeysStore.STORY_ROUND_INDEX
@@ -4800,6 +4835,25 @@ func _spend_p2_last_stock(match_node: Node) -> void:
 	p2.set("current_hp", 40)
 	match_node.set("stocks", {"p1": p1_stocks, "p2": 1})
 	p2.call("apply_damage", 999, Vector2(180, -24), 0.14, "heavy", {})
+	await process_frame
+	await process_frame
+
+func _spend_p1_last_stock(match_node: Node) -> void:
+	var p1 := match_node.get_node_or_null("Player1")
+	if p1 == null:
+		return
+	p1.set("is_ai", false)
+	p1.call("apply_damage", 999, Vector2(180, -24), 0.14, "heavy", {})
+	await process_frame
+	await process_frame
+	var stocks_after := match_node.get("stocks") as Dictionary
+	var p2_stocks := 0
+	if typeof(stocks_after) == TYPE_DICTIONARY:
+		p2_stocks = int(stocks_after.get("p2", 0))
+	p1.set("wake_invuln_time", 0.0)
+	p1.set("current_hp", 40)
+	match_node.set("stocks", {"p1": 1, "p2": p2_stocks})
+	p1.call("apply_damage", 999, Vector2(180, -24), 0.14, "heavy", {})
 	await process_frame
 	await process_frame
 
