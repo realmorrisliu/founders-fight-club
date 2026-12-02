@@ -94,7 +94,20 @@ func _run_command(args: PackedStringArray) -> void:
 	var driver := MatchDriverScript.new()
 	driver.name = "MatchDriver"
 	root.add_child(driver)
-	var result: Dictionary = await driver.run(raw, out_path, screenshot_dir)
+	var click := str(parsed.get("click", ""))
+	var result_out := str(parsed.get("result_out", ""))
+	var result: Dictionary = await driver.run(raw, out_path, screenshot_dir, click, result_out != "")
+	var click_report: Dictionary = result.get("click", {})
+	if not click_report.is_empty():
+		print("click=%s" % JSON.stringify(click_report))
+	if result_out != "":
+		var payload: Dictionary = click_report if not click_report.is_empty() else result.get("result", {})
+		var wrote := _write_json(result_out, payload)
+		if wrote != "":
+			print("error: %s" % wrote)
+			print("ok=0")
+			quit(1)
+			return
 	if not bool(result.get("ok", false)):
 		print("error: %s" % str(result.get("error", "driver failed")))
 		print("ok=0")
@@ -113,6 +126,8 @@ func _ui_command(args: PackedStringArray) -> void:
 	var presses: Array[String] = []
 	var out_path := ""
 	var screenshot := ""
+	var end_match := false
+	var click := ""
 	var index := 0
 	while index < args.size():
 		var arg := str(args[index])
@@ -126,6 +141,18 @@ func _ui_command(args: PackedStringArray) -> void:
 			continue
 		if arg == "--screenshot" and index + 1 < args.size():
 			screenshot = str(args[index + 1])
+			index += 2
+			continue
+		if arg == "--end":
+			end_match = true
+			index += 1
+			continue
+		if arg == "--click" and index + 1 < args.size():
+			click = str(args[index + 1]).strip_edges().to_lower()
+			if click != "rematch" and click != "menu":
+				print("error: click must be rematch or menu")
+				quit(1)
+				return
 			index += 2
 			continue
 		print("error: unknown ui argument '%s'" % arg)
@@ -174,6 +201,38 @@ func _ui_command(args: PackedStringArray) -> void:
 			"button_text_after": str(button.text) if is_instance_valid(button) else ""
 		})
 		menu = current_scene
+	var driver = null
+	var ended_view := {}
+	if end_match or click != "":
+		driver = MatchDriverScript.new()
+		driver.name = "MatchDriver"
+		root.add_child(driver)
+	if end_match:
+		if current_scene == null or current_scene.get_node_or_null("Player2") == null:
+			print("error: --end needs a match")
+			quit(1)
+			return
+		var end_error: String = await driver.end_last_stock(current_scene, "p2")
+		if end_error != "":
+			print("error: %s" % end_error)
+			quit(1)
+			return
+		ended_view = driver.describe_match(current_scene)
+	if screenshot != "" and (end_match or click != ""):
+		await _save_ui_screenshot(screenshot)
+	var click_report := {}
+	if click != "":
+		if current_scene == null:
+			print("error: --click needs a match")
+			quit(1)
+			return
+		driver._match = current_scene
+		click_report = await driver.press_result_action(click)
+		if not bool(click_report.get("ok", false)):
+			print("click=%s" % JSON.stringify(click_report))
+			print("error: %s" % str(click_report.get("error", "result click failed")))
+			quit(1)
+			return
 	var press := presses[presses.size() - 1]
 	var scene := current_scene as Node
 	var record := {
@@ -203,7 +262,14 @@ func _ui_command(args: PackedStringArray) -> void:
 		if hud != null:
 			var pause_panel := hud.get_node_or_null("PausePanel")
 			record["pause_visible"] = bool(pause_panel.visible) if pause_panel is CanvasItem else false
-	if screenshot != "":
+	if not ended_view.is_empty():
+		record["result_before"] = ended_view
+	if screenshot != "" and (end_match or click != ""):
+		record["screenshot"] = screenshot
+	if not click_report.is_empty():
+		record["click"] = click_report
+		print("click=%s" % JSON.stringify(click_report))
+	if screenshot != "" and not end_match and click == "":
 		var parent := screenshot.get_base_dir()
 		if parent != "":
 			DirAccess.make_dir_recursive_absolute(parent)
@@ -247,6 +313,8 @@ func _parse_run_args(args: PackedStringArray) -> Dictionary:
 	var screenshot_dir := ""
 	var input_path := ""
 	var replay_path := ""
+	var click := ""
+	var result_out := ""
 	var index := 0
 	while index < args.size():
 		var arg := str(args[index])
@@ -320,6 +388,14 @@ func _parse_run_args(args: PackedStringArray) -> Dictionary:
 					frames.append(int(piece.strip_edges()))
 				raw["screenshots"] = frames
 				index += 2
+			"--click":
+				click = value.strip_edges().to_lower()
+				if click != "rematch" and click != "menu":
+					return {"ok": false, "error": "click must be rematch or menu"}
+				index += 2
+			"--result-out":
+				result_out = value
+				index += 2
 			"--setup-p1-percent", "--setup-p2-percent", "--setup-p1-x", "--setup-p1-y", "--setup-p2-x", "--setup-p2-y":
 				_assign_setup(raw, arg, value)
 				index += 2
@@ -342,7 +418,14 @@ func _parse_run_args(args: PackedStringArray) -> Dictionary:
 		if merged.has("error") and not merged.has("mode"):
 			return merged
 		raw = merged
-	return {"ok": true, "raw": raw, "out": out_path, "screenshot_dir": screenshot_dir}
+	return {
+		"ok": true,
+		"raw": raw,
+		"out": out_path,
+		"screenshot_dir": screenshot_dir,
+		"click": click,
+		"result_out": result_out
+	}
 
 func _overlay_replay(path: String, args: PackedStringArray) -> Dictionary:
 	var loaded := ReplayScriptStore.load_file(path)
@@ -353,7 +436,7 @@ func _overlay_replay(path: String, args: PackedStringArray) -> Dictionary:
 	var index := 0
 	while index < args.size():
 		var arg := str(args[index])
-		if arg == "--replay" or arg == "--input" or arg == "--out" or arg == "--screenshot-dir":
+		if arg == "--replay" or arg == "--input" or arg == "--out" or arg == "--screenshot-dir" or arg == "--result-out" or arg == "--click":
 			index += 2
 			continue
 		if arg == "--screenshots" or arg.begins_with("--setup-") or arg in ["--seed", "--mode", "--stage", "--frames", "--p1", "--p2", "--p1-control", "--p2-control", "--p1-cpu-difficulty", "--p2-cpu-difficulty", "--stocks", "--timer-enabled", "--timer-seconds", "--onboarding", "--control-preset", "--character-style"]:
@@ -459,6 +542,27 @@ func _prop_float(node: Node, property_name: String, fallback: float) -> float:
 		return float(value)
 	return fallback
 
+func _save_ui_screenshot(screenshot: String) -> void:
+	var parent := screenshot.get_base_dir()
+	if parent != "":
+		DirAccess.make_dir_recursive_absolute(parent)
+	if not (OS.has_feature("headless") or DisplayServer.get_name() == "headless"):
+		await RenderingServer.frame_post_draw
+	var image := root.get_viewport().get_texture().get_image()
+	if image != null:
+		image.save_png(screenshot)
+
+func _write_json(path: String, payload: Dictionary) -> String:
+	var parent := path.get_base_dir()
+	if parent != "":
+		DirAccess.make_dir_recursive_absolute(parent)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return "cannot write %s" % path
+	file.store_string(JSON.stringify(payload, "\t"))
+	file.close()
+	return ""
+
 func _slice(args: PackedStringArray, start: int) -> PackedStringArray:
 	var rest := PackedStringArray()
 	for index in range(start, args.size()):
@@ -472,6 +576,7 @@ func _print_help() -> void:
 	print("  ffc.sh replay --replay match.json --out states.jsonl")
 	print("  ffc.sh ui --press first-launch-modern --press story --out ui.json")
 	print("  ffc.sh hash states.jsonl")
+	print("  ffc.sh run --click rematch|menu --result-out result.json --out states.jsonl")
 	print("Buttons in an input sample: move_left, move_right, move_up, move_down, jump,")
 	print("attack_light, attack_heavy, attack_special, throw, dash, block, pause, restart.")
 	print("A sample replaces that side's held buttons. Omit a side to leave it unchanged.")

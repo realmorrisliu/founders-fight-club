@@ -30,7 +30,13 @@ Options for run/replay:
   --screenshots 10,40
   --screenshot-dir DIR
   --setup-p1-percent N  and the p2 / x / y variants
+  --click rematch|menu
+  --result-out result.json
   --render headless|xvfb
+
+ui also accepts --end and --click rematch|menu after the presses.
+--end rings the second fighter out on their last stock.
+--click presses that result button. Neither flag is used by a plain run.
 
 The simulation steps at a fixed 60Hz and does not follow the wall clock.
 headless is the default. xvfb opens a virtual display so PNG capture can use
