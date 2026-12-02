@@ -740,10 +740,69 @@ func _test_menu_default_p2_is_steve_jobz() -> void:
 				_assert_true(not bool(story_p1.get("is_ai")), "story keeps p1 human")
 			if story_p2 != null:
 				_assert_true(bool(story_p2.get("is_ai")), "story sets the rival as ai")
+			var default_story_kit := _story_rival_attack_damage(story_node)
+			_assert_true(
+				int(default_story_kit.get("signature_a", -1)) == 2
+				and int(default_story_kit.get("signature_b", -1)) == 3
+				and int(default_story_kit.get("ultimate", -1)) == 11,
+				"story rival kit stays the ladder loadout"
+			)
 			if is_instance_valid(story_node):
 				story_node.queue_free()
 			await process_frame
+			for rival_choice in ["mark_zuck", "steve_jobz"]:
+				var rival_menu_packed := load("res://scenes/Menu.tscn")
+				if rival_menu_packed is not PackedScene:
+					_assert_true(false, "menu scene loads for story kit %s" % rival_choice)
+					continue
+				var rival_menu := (rival_menu_packed as PackedScene).instantiate()
+				get_root().add_child(rival_menu)
+				await process_frame
+				await process_frame
+				var rival_option := rival_menu.get_node_or_null("CenterPanel/P2CharacterOption") as OptionButton
+				var rival_index := -1
+				var rival_options_value: Variant = rival_menu.get("character_options")
+				if typeof(rival_options_value) == TYPE_ARRAY and rival_option != null:
+					var rival_roster: Array = rival_options_value
+					for index in rival_roster.size():
+						var entry: Variant = rival_roster[index]
+						if typeof(entry) == TYPE_DICTIONARY and str((entry as Dictionary).get("id", "")) == rival_choice:
+							rival_index = index
+							break
+				_assert_true(rival_index >= 0, "story kit menu finds %s" % rival_choice)
+				if rival_index >= 0 and rival_option != null:
+					rival_option.select(rival_index)
+					rival_menu.call("_on_p2_character_option_selected", rival_index)
+					rival_menu.call("_store_character_selection", "story")
+				if is_instance_valid(rival_menu):
+					rival_menu.queue_free()
+				await process_frame
+				var rival_story_packed := load("res://scenes/Story.tscn")
+				if rival_story_packed is not PackedScene:
+					continue
+				var rival_story := (rival_story_packed as PackedScene).instantiate()
+				get_root().add_child(rival_story)
+				await process_frame
+				await process_frame
+				var rival_kit := _story_rival_attack_damage(rival_story)
+				_assert_true(
+					rival_kit == default_story_kit and not default_story_kit.is_empty(),
+					"story rival kit ignores menu p2 %s" % rival_choice
+				)
+				if is_instance_valid(rival_story):
+					rival_story.queue_free()
+				await process_frame
 	SessionStateStore.clear_keys(session_keys)
+
+func _story_rival_attack_damage(story_node: Node) -> Dictionary:
+	var player_2 := story_node.get_node_or_null("Player2")
+	if player_2 == null or not player_2.has_method("_get_attack_data"):
+		return {}
+	var damage := {}
+	for kind in ["signature_a", "signature_b", "ultimate"]:
+		var data: Dictionary = player_2.call("_get_attack_data", kind)
+		damage[kind] = int(data.get("damage", 0))
+	return damage
 
 func _test_character_profile_surface_in_menu_and_hud() -> void:
 	var menu_packed := load("res://scenes/Menu.tscn")

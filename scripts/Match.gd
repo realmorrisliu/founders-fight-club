@@ -3347,15 +3347,20 @@ func _apply_story_opponent_round() -> void:
 	story_round_index = clampi(requested_round, 0, story_roster.size() - 1)
 	var opponent_data := story_roster[story_round_index]
 	var table_path := str(opponent_data.get("attack_table_path", "")).strip_edges()
+	var opponent_id := str(opponent_data.get("id", "")).strip_edges()
+	var default_loadout := LoadoutCatalogStore.get_default_loadout(opponent_id)
+	var resolved_loadout := LoadoutResolverStore.resolve_character_loadout(opponent_id, default_loadout)
+	var session_p2_id := ""
+	if SessionStateStore.has_value(SessionKeysStore.PLAYER_2_ID):
+		session_p2_id = str(SessionStateStore.get_value(SessionKeysStore.PLAYER_2_ID, "")).strip_edges()
+	if story_round_index == 0 and session_p2_id != "" and session_p2_id != opponent_id and player_2 and player_2.has_method("apply_loadout_runtime"):
+		player_2.call("apply_loadout_runtime", resolved_loadout)
 	if table_path != "":
 		var loaded := load(table_path)
 		if loaded is Resource and player_2 and player_2.has_method("apply_attack_table"):
 			player_2.call("apply_attack_table", loaded as Resource)
-	selected_character_ids["p2"] = str(opponent_data.get("id", selected_character_ids.get("p2", "")))
+	selected_character_ids["p2"] = opponent_id if opponent_id != "" else str(selected_character_ids.get("p2", ""))
 	selected_character_names["p2"] = str(opponent_data.get("name", selected_character_names.get("p2", "Player 2")))
-	var opponent_id := str(selected_character_ids.get("p2", ""))
-	var default_loadout := LoadoutCatalogStore.get_default_loadout(opponent_id)
-	var resolved_loadout := LoadoutResolverStore.resolve_character_loadout(opponent_id, default_loadout)
 	selected_character_loadouts["p2"] = (resolved_loadout.get("loadout", {}) as Dictionary).duplicate(true)
 	if player_2 and player_2.has_method("apply_loadout_runtime"):
 		player_2.call("apply_loadout_runtime", resolved_loadout)
