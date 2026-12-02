@@ -14,7 +14,7 @@ The menu picks a control style, then a route. A fresh profile asks for Modern or
 - Then choose a route. The route buttons are Story (Auto Rival), Local VS, Versus CPU, and Training Mode, in that order, plus Guided Start (Recommended). Easy, Normal, and Hard choose the Versus CPU difficulty.
 - Leave both fighter dropdowns untouched. P1 is Elon Mvsk and P2 is Steve Jobz.
 - Local VS, Versus CPU, and Training store `elon_mvsk` and `steve_jobz`.
-- Story stores that same pair. The match then fields the ladder rival in `story.md`.
+- Story's menu record stores that same pair. The fighter in the match is the ladder rival in `story.md`.
 - A fresh profile disables Local VS, Versus CPU, Easy, Normal, Hard, Story (Auto Rival), Training Mode, and Guided Start until Modern or Classic is chosen.
 - Choose Advanced Setup, then Control Style, to switch Modern and Classic.
 

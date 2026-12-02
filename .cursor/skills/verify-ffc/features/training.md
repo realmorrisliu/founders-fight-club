@@ -19,7 +19,7 @@ Preconditions:
 
 - `bash scripts/ffc.sh doctor` prints `ok=1`.
 
-- **Open training.** Choose Modern, then Training Mode. Run `bash scripts/ffc.sh ui --press first-launch-modern --press training --out /tmp/ffc-training-ui.json`. `scene` is `Training`, `match_mode` is `training`, `timer_enabled` is false, and `p2_is_ai` is false.
+- **Open training.** Choose Modern, then Training Mode. Run `bash scripts/ffc.sh ui --press first-launch-modern --press training --out /tmp/ffc-training-ui.json`. `scene` is `Training`, `match_mode` is `training`, `timer_enabled` is false, and `p2_is_ai` is false. `p1_character` is `elon_mvsk` and `p2_character` is `steve_jobz`.
 - **Dummy stands.** Run `bash scripts/ffc.sh run --seed 1 --mode training --frames 30 --out /tmp/ffc-training.jsonl`. Across the log, `timer_enabled` is false, `time_left` stays 60, both `is_ai` values are false, and `stock_count` is 3. P2 does not walk toward P1.
 
 ## Gotchas
