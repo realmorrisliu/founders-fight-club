@@ -42,6 +42,8 @@ signal onboarding_replay_requested
 @onready var timer_chip := $TimerChip
 @onready var result_label := $ResultLabel
 @onready var result_chip := $ResultChip
+@onready var result_rematch_button: Button = get_node_or_null("ResultRematchButton") as Button
+@onready var result_menu_button: Button = get_node_or_null("ResultMenuButton") as Button
 @onready var combat_callout_label := $CombatCalloutLabel
 @onready var hit_type_callout_label := $HitTypeCalloutLabel
 @onready var dialogue_label := $DialogueLabel
@@ -149,6 +151,8 @@ func _ready() -> void:
 	resume_button.pressed.connect(_on_resume_pressed)
 	restart_button.pressed.connect(_on_restart_pressed)
 	back_menu_button.pressed.connect(_on_back_menu_pressed)
+	_bind_result_action_button(result_rematch_button, _on_restart_pressed)
+	_bind_result_action_button(result_menu_button, _on_back_menu_pressed)
 	lang_en_button.pressed.connect(_on_lang_en_pressed)
 	lang_zh_button.pressed.connect(_on_lang_zh_pressed)
 	training_mode_button.pressed.connect(_on_training_mode_pressed)
@@ -189,6 +193,8 @@ func _layout_runtime_ui() -> void:
 	_set_control_rect(timer_label, 278.0 + center, 18.0, 364.0 + center, 40.0)
 	_set_control_rect(result_chip, 150.0 + center, 168.0, 490.0 + center, 214.0)
 	_set_control_rect(result_label, 160.0 + center, 176.0, 480.0 + center, 206.0)
+	_set_control_rect(result_rematch_button, 150.0 + center, 222.0, 310.0 + center, 254.0)
+	_set_control_rect(result_menu_button, 330.0 + center, 222.0, 490.0 + center, 254.0)
 	_set_control_rect(combat_callout_label, 208.0 + center, 118.0, 432.0 + center, 144.0)
 	_set_control_rect(hit_type_callout_label, 220.0 + center, 142.0, 420.0 + center, 164.0)
 	var dialogue := HudCornersScript.layout(_viewport_size()).get("dialogue", Rect2()) as Rect2
@@ -269,6 +275,8 @@ func _raise_match_overlays() -> void:
 		"TimerLabel",
 		"ResultChip",
 		"ResultLabel",
+		"ResultRematchButton",
+		"ResultMenuButton",
 		"CombatCalloutLabel",
 		"HitTypeCalloutLabel",
 		"OnboardingPanel",
@@ -375,6 +383,8 @@ func _apply_runtime_skin() -> void:
 		resume_button,
 		restart_button,
 		back_menu_button,
+		result_rematch_button,
+		result_menu_button,
 		lang_en_button,
 		lang_zh_button
 	]:
@@ -489,10 +499,16 @@ func set_stocks(p1_stocks: int, p2_stocks: int) -> void:
 	cached_p2_stocks = maxi(0, p2_stocks)
 	set_health(cached_p1_hp, cached_p2_hp)
 
-func set_result(result_text: String) -> void:
+func set_result(result_text: String, show_actions: bool = false) -> void:
 	result_label.text = result_text
+	var show_banner := result_text != ""
 	if result_chip:
-		result_chip.visible = result_text != ""
+		result_chip.visible = show_banner
+	var show_buttons := show_banner and show_actions
+	if result_rematch_button:
+		result_rematch_button.visible = show_buttons
+	if result_menu_button:
+		result_menu_button.visible = show_buttons
 
 func set_pause_visible(is_visible: bool) -> void:
 	pause_panel.visible = is_visible
@@ -615,6 +631,10 @@ func _refresh_ui_text() -> void:
 	resume_button.text = tr("PAUSE_RESUME")
 	restart_button.text = tr("PAUSE_RESTART")
 	back_menu_button.text = tr("PAUSE_BACK_TO_MENU")
+	if result_rematch_button:
+		result_rematch_button.text = tr("RESULT_REMATCH")
+	if result_menu_button:
+		result_menu_button.text = tr("PAUSE_BACK_TO_MENU")
 	language_label.text = tr("PAUSE_LANGUAGE")
 	lang_en_button.text = tr("PAUSE_LANG_EN")
 	lang_zh_button.text = tr("PAUSE_LANG_ZH")
@@ -1317,6 +1337,14 @@ func _update_language_buttons() -> void:
 
 func _on_resume_pressed() -> void:
 	resume_requested.emit()
+
+func _bind_result_action_button(button: Button, handler: Callable) -> void:
+	if button == null:
+		return
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	if not button.pressed.is_connected(handler):
+		button.pressed.connect(handler)
 
 func _on_restart_pressed() -> void:
 	restart_requested.emit()
