@@ -28,7 +28,13 @@ var _match: Node = null
 var _held := {"p1": {}, "p2": {}}
 var _match_buttons := {"pause": false, "restart": false}
 
-func run(raw_spec: Dictionary, log_path: String, screenshot_dir: String = "") -> Dictionary:
+func run(
+	raw_spec: Dictionary,
+	log_path: String,
+	screenshot_dir: String = "",
+	result_click: String = "",
+	capture_result: bool = false
+) -> Dictionary:
 	var normalized := ReplayScriptStore.normalize(raw_spec)
 	if not bool(normalized.get("ok", false)):
 		return {"ok": false, "error": str(normalized.get("error", "invalid replay"))}
@@ -68,6 +74,28 @@ func run(raw_spec: Dictionary, log_path: String, screenshot_dir: String = "") ->
 	log_file.close()
 	var digest := _hash_file(log_path)
 	var final_state := _read_last_state(log_path)
+	var result_view := {}
+	var click_report := {}
+	if result_click != "" or capture_result:
+		result_view = describe_match(_match)
+	if result_click != "":
+		click_report = await press_result_action(result_click)
+		if not bool(click_report.get("ok", false)):
+			_release_driver_inputs()
+			_drop_match()
+			_match = null
+			_restore_session(saved_session)
+			_restore_preset(saved_preset)
+			return {
+				"ok": false,
+				"error": str(click_report.get("error", "result click failed")),
+				"hash": digest,
+				"frames": frames,
+				"out": log_path,
+				"final": final_state,
+				"result": result_view,
+				"click": click_report
+			}
 	_release_driver_inputs()
 	_drop_match()
 	_match = null
@@ -79,7 +107,9 @@ func run(raw_spec: Dictionary, log_path: String, screenshot_dir: String = "") ->
 		"hash": digest,
 		"frames": frames,
 		"out": log_path,
-		"final": final_state
+		"final": final_state,
+		"result": result_view,
+		"click": click_report
 	}
 
 func _drop_match() -> void:
@@ -94,6 +124,133 @@ func _drop_match() -> void:
 		get_tree().root.add_child(placeholder)
 		get_tree().current_scene = placeholder
 	_match.queue_free()
+
+func describe_match(node: Node) -> Dictionary:
+	var view := {
+		"scene": "",
+		"match_mode": str(SessionStateStore.get_value(SessionKeysStore.MATCH_MODE, "")),
+		"paused": get_tree().paused
+	}
+	if node == null or not is_instance_valid(node):
+		return view
+	view["scene"] = str(node.name)
+	if node.get_node_or_null("Player1") == null:
+		return view
+	view["phase"] = "ended" if node.get("match_over") == true else "fight"
+	view["winner"] = str(node.get("match_result_key"))
+	var time_left: Variant = node.get("time_left")
+	if typeof(time_left) == TYPE_FLOAT or typeof(time_left) == TYPE_INT:
+		view["time_left"] = _n(float(time_left))
+	view["story_mode"] = node.get("story_mode_active") == true
+	if SessionStateStore.has_value(SessionKeysStore.STORY_ROUND_INDEX):
+		view["story_session_index"] = int(SessionStateStore.get_value(SessionKeysStore.STORY_ROUND_INDEX, 0))
+	else:
+		view["story_session_index"] = -1
+	var round_index: Variant = node.get("story_round_index")
+	if typeof(round_index) == TYPE_INT or typeof(round_index) == TYPE_FLOAT:
+		view["story_round_index"] = int(round_index)
+	var transition: Variant = node.get("story_round_transition_time")
+	if typeof(transition) == TYPE_FLOAT or typeof(transition) == TYPE_INT:
+		view["story_round_transition_time"] = _n(float(transition))
+	view["training"] = node.get("training_scene_enabled") == true
+	var hud := node.get_node_or_null("Hud")
+	if hud != null:
+		var pause_panel := hud.get_node_or_null("PausePanel") as CanvasItem
+		view["pause_visible"] = pause_panel != null and pause_panel.visible
+		var result_label := hud.get_node_or_null("ResultLabel") as Label
+		view["result_text"] = result_label.text if result_label != null else ""
+		view["rematch_visible"] = _button_visible(hud, "ResultRematchButton")
+		view["menu_visible"] = _button_visible(hud, "ResultMenuButton")
+		view["rematch_text"] = _button_text(hud, "ResultRematchButton")
+		view["menu_text"] = _button_text(hud, "ResultMenuButton")
+	for side in ["p1", "p2"]:
+		var fighter := _fighter(node, side)
+		var side_view := {"present": fighter != null}
+		if fighter != null:
+			side_view["x"] = _n(fighter.global_position.x)
+			side_view["y"] = _n(fighter.global_position.y)
+			side_view["is_ai"] = bool(fighter.get("is_ai"))
+			side_view["cpu_difficulty"] = str(fighter.get("cpu_difficulty_id"))
+		var ids_value: Variant = node.get("selected_character_ids")
+		if typeof(ids_value) == TYPE_DICTIONARY:
+			side_view["character"] = str((ids_value as Dictionary).get(side, ""))
+		var stocks_value: Variant = node.get("stocks")
+		if typeof(stocks_value) == TYPE_DICTIONARY:
+			side_view["stocks"] = int((stocks_value as Dictionary).get(side, 0))
+		view[side] = side_view
+	return view
+
+func end_last_stock(match_node: Node, loser: String = "p2") -> String:
+	if match_node == null or not is_instance_valid(match_node):
+		return "no match to end"
+	var fighter := _fighter(match_node, loser)
+	if fighter == null:
+		return "match has no %s" % loser
+	var stocks_value: Variant = match_node.get("stocks")
+	var stocks := {"p1": 1, "p2": 1}
+	if typeof(stocks_value) == TYPE_DICTIONARY:
+		stocks = (stocks_value as Dictionary).duplicate()
+	stocks[loser] = 1
+	match_node.set("stocks", stocks)
+	fighter.global_position = Vector2(1400.0 if loser == "p2" else -200.0, fighter.global_position.y)
+	for _step in 8:
+		await get_tree().process_frame
+		if bool(match_node.get("match_over")):
+			return ""
+	return "match did not end"
+
+func press_result_action(action: String) -> Dictionary:
+	var button_name := ""
+	if action == "rematch":
+		button_name = "ResultRematchButton"
+	elif action == "menu":
+		button_name = "ResultMenuButton"
+	else:
+		return {"ok": false, "error": "click must be rematch or menu"}
+	if not is_instance_valid(_match):
+		return {"ok": false, "error": "no match to click"}
+	var before := describe_match(_match)
+	var hud := _match.get_node_or_null("Hud")
+	var button: BaseButton = null
+	if hud != null:
+		button = hud.get_node_or_null(button_name) as BaseButton
+	if button == null or not button.visible:
+		return {"ok": false, "error": "result action is hidden", "before": before}
+	var ended_match := _match
+	var ended_id := ended_match.get_instance_id()
+	button.pressed.emit()
+	var after_node: Node = ended_match
+	for _step in 6:
+		await get_tree().process_frame
+		var current := get_tree().current_scene
+		if current == null:
+			continue
+		if not is_instance_valid(ended_match) or current.get_instance_id() != ended_id:
+			after_node = current
+			break
+	if is_instance_valid(ended_match) and after_node == ended_match:
+		return {
+			"ok": false,
+			"error": "result click did not leave the ended match",
+			"before": before,
+			"after": describe_match(after_node)
+		}
+	return {
+		"ok": true,
+		"action": action,
+		"before": before,
+		"after": describe_match(after_node)
+	}
+
+func _button_visible(hud: Node, node_name: String) -> bool:
+	var button := hud.get_node_or_null(node_name) as CanvasItem
+	return button != null and button.visible
+
+func _button_text(hud: Node, node_name: String) -> String:
+	var button := hud.get_node_or_null(node_name) as Button
+	if button == null:
+		return ""
+	return button.text
 
 func _boot(spec: Dictionary) -> String:
 	_held = {"p1": {}, "p2": {}}

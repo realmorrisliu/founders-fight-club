@@ -1,16 +1,18 @@
 # Result banner
 
-When the match ends, a banner shows the winner under the timer and clear of the corner blocks.
+When the match ends, a banner shows the winner under the timer and clear of the corner blocks. A finished Local VS or Versus CPU match also shows Rematch and Back to Menu under that banner. The pause panel stays closed.
 
 ## Sub-features
 
 - `banner-place` keeps the result chip below the corner blocks.
 - `banner-show` shows the winner after the last stock.
+- `banner-actions` offers Rematch and Back to Menu on a finished Local VS or Versus CPU match.
 - `banner-shot` captures that banner from a virtual display.
 
 ## How to get to it (user POV)
 
-- Finish a Local VS match. The winner line appears under the timer.
+- Finish a Local VS match. The winner line appears under the timer, with Rematch and Back to Menu under it.
+- Rematch starts the same mode again at full time and the spawn points. Back to Menu returns to the main menu.
 - This file ends the match by walking P2 off the stage on their last stock.
 
 ## Driving it with ffc.sh
@@ -21,10 +23,16 @@ Preconditions:
 - Screenshot capture uses `--render xvfb`. `--render headless` does not write a PNG.
 
 - **End the match.** Run `bash scripts/ffc.sh run --seed 3 --mode local --stocks 1 --frames 140 --p2-control script --input scripts/driver/examples/walk-right.json --screenshots 112 --screenshot-dir /tmp/ffc-banner --out /tmp/ffc-banner.jsonl`. A frame has `phase` `ended` and `winner` `p1_win`.
-- **Capture the banner.** Run `bash scripts/ffc.sh --render xvfb run --seed 3 --mode local --stocks 1 --frames 140 --p2-control script --input scripts/driver/examples/walk-right.json --screenshots 112 --screenshot-dir /tmp/ffc-banner --out /tmp/ffc-banner-shot.jsonl`. `/tmp/ffc-banner/frame_0112.png` exists and shows the winner line below the timer.
+- **Capture the banner.** Run `bash scripts/ffc.sh --render xvfb run --seed 3 --mode local --stocks 1 --frames 140 --p2-control script --input scripts/driver/examples/walk-right.json --screenshots 112 --screenshot-dir /tmp/ffc-banner --out /tmp/ffc-banner-shot.jsonl`. `/tmp/ffc-banner/frame_0112.png` exists and shows the winner line below the timer, with Rematch and Back to Menu under it. The pause panel is not open.
+- **Rematch.** Add `--click rematch --result-out /tmp/ffc-banner-rematch.json` to that run. Before the click, `phase` is `ended`, `winner` is `p1_win`, `paused` is false, `pause_visible` is false, and both result buttons are visible. After the click, `scene` is `Main`, `phase` is `fight`, `time_left` is 60, both buttons are hidden, P1 `x` is 330, and P2 `x` is 570. The state log still ends on `phase` `ended`. Its hash for this command is `76beef6f9550fa7ac2b8091af0e520e1f3fdda7c5434afed896c78c81d890014`.
+- **Back to Menu.** The same run with `--click menu` returns `scene` `Menu`.
+- **Versus CPU.** Run `bash scripts/ffc.sh ui --press first-launch-modern --press cpu-easy --press versus-cpu --end --click rematch --out /tmp/ffc-cpu-easy-rematch.json`. Use `cpu-normal` or `cpu-hard` the same way. Before the click, P2 `is_ai` is true and `cpu_difficulty` matches the press. After the click, P2 is still AI at that difficulty, `time_left` is 60, and `match_mode` is `cpu`.
+- **Story win.** Run `bash scripts/ffc.sh run --seed 3 --mode story --stocks 1 --frames 140 --p2-control script --input scripts/driver/examples/walk-right.json --result-out /tmp/ffc-story-win.json --out /tmp/ffc-story-win.jsonl`. `rematch_visible` is false, `result_text` contains `Next rival approaches...`, `story_round_transition_time` is above 0, and `story_session_index` is 1. P2 `character` is `mark_zuck`.
+- **Story loss.** Run `bash scripts/ffc.sh run --seed 3 --mode story --stocks 1 --frames 20 --setup-p1-x -200 --result-out /tmp/ffc-story-loss.json --out /tmp/ffc-story-loss.jsonl`. `winner` is `p2_win`, `rematch_visible` is false, `result_text` contains `Story failed. Press Restart to retry`, `story_round_transition_time` is 0, and `story_session_index` is -1.
 
 ## Gotchas
 
 - The result chip is placed at y 168 to 214. The corner blocks end at y 140.
-- On `Training.tscn` the training panel occupies x 20 to 356 and y 144 to 392. At the 1280-wide viewport the result chip control is x 470 to 810 and y 168 to 214. `frame_0112.png` draws that chip from x 470 to 850. The y bands overlap. The x ranges do not meet. Training does not show a match result today. Do not treat a training screenshot as the versus banner proof.
+- On `Training.tscn` the training panel occupies x 20 to 356 and y 144 to 392. At the 1280-wide viewport the result chip control is x 470 to 810 and y 168 to 214. `frame_0112.png` draws that chip from x 470 to 850. The y bands overlap. The x ranges do not meet. Training does not show a match result today. `bash scripts/ffc.sh run --seed 11 --mode training --frames 30 --result-out /tmp/ffc-train.json --out /tmp/ffc-train.jsonl` stays `phase` `fight` with an empty result line and both result buttons hidden. Do not treat a training screenshot as the versus banner proof.
+- Story does not show Rematch or Back to Menu. The next-rival wait and the loss hint stay on the banner.
 - Headless runs can still write the state log. They do not write the PNG.

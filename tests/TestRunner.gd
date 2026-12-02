@@ -104,6 +104,7 @@ func _run_smoke_suite() -> void:
 	await _test_knockback_growth_and_di_response()
 	await _test_hitstop_tier_resolution()
 	await _test_result_banner_clears_stat_rows()
+	await _test_versus_result_offers_rematch_and_menu()
 	await _test_hud_corners_fit_the_viewport()
 	_test_driver_examples_are_valid_replays_or_inputs()
 	await _test_pixel_character_look()
@@ -4661,6 +4662,151 @@ func _test_result_banner_clears_stat_rows() -> void:
 	if is_instance_valid(hud_node):
 		hud_node.queue_free()
 	await process_frame
+
+func _test_versus_result_offers_rematch_and_menu() -> void:
+	var packed := load("res://scenes/ui/Hud.tscn")
+	_assert_true(packed is PackedScene, "hud scene loads for versus result actions")
+	if packed is not PackedScene:
+		return
+	var hud_node := (packed as PackedScene).instantiate()
+	get_root().add_child(hud_node)
+	await process_frame
+	hud_node.call("set_result", "Player 1 Wins")
+	var rematch_button := hud_node.get_node_or_null("ResultRematchButton") as Button
+	var menu_button := hud_node.get_node_or_null("ResultMenuButton") as Button
+	var pause_panel := hud_node.get_node_or_null("PausePanel") as CanvasItem
+	var result_label := hud_node.get_node_or_null("ResultLabel") as Label
+	var result_chip := hud_node.get_node_or_null("ResultChip") as CanvasItem
+	_assert_true(rematch_button != null and not rematch_button.visible, "a plain result hides rematch")
+	_assert_true(menu_button != null and not menu_button.visible, "a plain result hides back to menu")
+	_assert_true(pause_panel != null and not pause_panel.visible, "a plain result leaves the pause panel hidden")
+	_assert_true(result_label != null and result_label.text == "Player 1 Wins", "a plain result keeps the winner line")
+	hud_node.call("set_result", "Player 1 Wins", true)
+	_assert_true(rematch_button != null and rematch_button.visible and not rematch_button.disabled, "versus result shows an enabled rematch button")
+	_assert_true(menu_button != null and menu_button.visible and not menu_button.disabled, "versus result shows an enabled menu button")
+	_assert_true(rematch_button != null and rematch_button.text == "Rematch", "rematch button reads Rematch")
+	_assert_true(menu_button != null and menu_button.text == "Back to Menu", "menu button reads Back to Menu")
+	_assert_true(pause_panel != null and not pause_panel.visible, "versus result leaves the pause panel hidden")
+	_assert_true(result_chip != null and result_chip.visible, "versus result keeps the result chip")
+	var restart_hits: Array[int] = [0]
+	var menu_hits: Array[int] = [0]
+	hud_node.connect("restart_requested", _note_result_signal.bind(restart_hits))
+	hud_node.connect("menu_requested", _note_result_signal.bind(menu_hits))
+	if rematch_button != null:
+		rematch_button.pressed.emit()
+	if menu_button != null:
+		menu_button.pressed.emit()
+	_assert_true(restart_hits[0] == 1, "rematch emits restart_requested once")
+	_assert_true(menu_hits[0] == 1, "back to menu emits menu_requested once")
+	hud_node.call("set_result", "")
+	_assert_true(result_chip != null and not result_chip.visible, "an empty result hides the chip")
+	_assert_true(rematch_button != null and not rematch_button.visible, "an empty result hides rematch")
+	_assert_true(menu_button != null and not menu_button.visible, "an empty result hides back to menu")
+	TranslationServer.set_locale("zh")
+	await process_frame
+	hud_node.call("set_result", "Player 1 Wins", true)
+	_assert_true(rematch_button != null and rematch_button.text == "再战", "rematch localizes to 再战")
+	_assert_true(menu_button != null and menu_button.text == "返回菜单", "menu button reuses the Chinese pause label")
+	TranslationServer.set_locale("en")
+	if is_instance_valid(hud_node):
+		hud_node.queue_free()
+	await process_frame
+
+	var main_packed := load("res://scenes/Main.tscn")
+	_assert_true(main_packed is PackedScene, "main scene loads for versus result actions")
+	if main_packed is PackedScene:
+		var match_node := (main_packed as PackedScene).instantiate()
+		get_root().add_child(match_node)
+		await process_frame
+		await process_frame
+		await _spend_p2_last_stock(match_node)
+		var main_rematch := match_node.get_node_or_null("Hud/ResultRematchButton") as Button
+		var main_menu := match_node.get_node_or_null("Hud/ResultMenuButton") as Button
+		var main_pause := match_node.get_node_or_null("Hud/PausePanel") as CanvasItem
+		var main_label := match_node.get_node_or_null("Hud/ResultLabel") as Label
+		_assert_true(main_rematch != null and main_rematch.visible, "a finished local match shows rematch")
+		_assert_true(main_menu != null and main_menu.visible, "a finished local match shows back to menu")
+		_assert_true(main_pause != null and not main_pause.visible, "a finished local match leaves the pause panel hidden")
+		_assert_true(main_label != null and main_label.text.strip_edges() != "", "a finished local match shows a winner line")
+		if is_instance_valid(match_node):
+			match_node.queue_free()
+		await process_frame
+
+	SessionStateStore.set_value(SessionKeysStore.MATCH_MODE, "story")
+	var story_packed := load("res://scenes/Story.tscn")
+	_assert_true(story_packed is PackedScene, "story scene loads for versus result actions")
+	if story_packed is PackedScene:
+		var story_node := (story_packed as PackedScene).instantiate()
+		get_root().add_child(story_node)
+		await process_frame
+		await process_frame
+		await _spend_p2_last_stock(story_node)
+		var story_rematch := story_node.get_node_or_null("Hud/ResultRematchButton") as Button
+		var story_menu := story_node.get_node_or_null("Hud/ResultMenuButton") as Button
+		var story_label := story_node.get_node_or_null("Hud/ResultLabel") as Label
+		_assert_true(story_rematch != null and not story_rematch.visible, "a story result hides rematch")
+		_assert_true(story_menu != null and not story_menu.visible, "a story result hides back to menu")
+		_assert_true(story_label != null and story_label.text.strip_edges() != "", "a story result keeps the winner line")
+		var roster_value: Variant = story_node.get("story_roster")
+		var roster_size := 0
+		if roster_value is Array:
+			roster_size = (roster_value as Array).size()
+		var round_index := int(story_node.get("story_round_index"))
+		if round_index + 1 < roster_size:
+			_assert_true(float(story_node.get("story_round_transition_time")) > 0.0, "a story win waits for the next rival")
+		if is_instance_valid(story_node):
+			story_node.queue_free()
+		await process_frame
+	SessionStateStore.clear_keys(PackedStringArray([
+		SessionKeysStore.MATCH_MODE,
+		SessionKeysStore.STORY_ROUND_INDEX
+	]))
+
+	var training_packed := load("res://scenes/Training.tscn")
+	_assert_true(training_packed is PackedScene, "training scene loads for versus result actions")
+	if training_packed is not PackedScene:
+		return
+	var training_node := (training_packed as PackedScene).instantiate()
+	get_root().add_child(training_node)
+	await process_frame
+	await process_frame
+	var training_p2 := training_node.get_node_or_null("Player2")
+	if training_p2 != null:
+		training_p2.call("apply_damage", 999, Vector2(180, -24), 0.14, "heavy", {})
+		await process_frame
+		await process_frame
+	var training_rematch := training_node.get_node_or_null("Hud/ResultRematchButton") as Button
+	var training_menu := training_node.get_node_or_null("Hud/ResultMenuButton") as Button
+	_assert_true(not bool(training_node.get("match_over")), "a training lethal hit keeps the sandbox running")
+	_assert_true(training_rematch != null and not training_rematch.visible, "training hides rematch")
+	_assert_true(training_menu != null and not training_menu.visible, "training hides back to menu")
+	if is_instance_valid(training_node):
+		training_node.queue_free()
+	await process_frame
+
+func _spend_p2_last_stock(match_node: Node) -> void:
+	var p2 := match_node.get_node_or_null("Player2")
+	if p2 == null:
+		return
+	p2.set("is_ai", false)
+	p2.call("apply_damage", 999, Vector2(180, -24), 0.14, "heavy", {})
+	await process_frame
+	await process_frame
+	var stocks_after := match_node.get("stocks") as Dictionary
+	var p1_stocks := 0
+	if typeof(stocks_after) == TYPE_DICTIONARY:
+		p1_stocks = int(stocks_after.get("p1", 0))
+	p2.set("wake_invuln_time", 0.0)
+	p2.set("current_hp", 40)
+	match_node.set("stocks", {"p1": p1_stocks, "p2": 1})
+	p2.call("apply_damage", 999, Vector2(180, -24), 0.14, "heavy", {})
+	await process_frame
+	await process_frame
+
+func _note_result_signal(hits: Array) -> void:
+	if hits.is_empty():
+		return
+	hits[0] = int(hits[0]) + 1
 
 func _hud_offset_rect(node: Node) -> Rect2:
 	if node == null or not (node is Control):

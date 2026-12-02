@@ -238,6 +238,7 @@ messages = {
 "RESULT_P1_WIN": "Player 1 Wins",
 "RESULT_P2_WIN": "Player 2 Wins",
 "RESULT_DRAW": "Draw",
+"RESULT_REMATCH": "Rematch",
 "RESULT_RESTART_HINT": "\nPress R or Restart to rematch",
 "RESULT_STORY_NEXT_HINT": "\nNext rival approaches...",
 "RESULT_STORY_CLEAR_HINT": "\nStory clear! Press Restart for encore",
