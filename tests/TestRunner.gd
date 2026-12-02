@@ -4,6 +4,7 @@ const GameSettingsStore := preload("res://scripts/GameSettings.gd")
 const LoadoutCatalogStore := preload("res://scripts/config/LoadoutCatalog.gd")
 const SessionKeysStore := preload("res://scripts/config/SessionKeys.gd")
 const SessionStateStore := preload("res://scripts/SessionState.gd")
+const CharacterCatalogStore := preload("res://scripts/config/CharacterCatalog.gd")
 const LoadoutValidatorStore := preload("res://scripts/loadout/LoadoutValidator.gd")
 const LoadoutResolverStore := preload("res://scripts/loadout/LoadoutResolver.gd")
 const EvolutionEngineStore := preload("res://scripts/loadout/EvolutionEngine.gd")
@@ -41,6 +42,7 @@ func _run_smoke_suite() -> void:
 	await _test_main_scene_runtime_match_flow()
 	await _test_main_scene_stock_ring_out_flow()
 	await _test_menu_selection_session_flow()
+	await _test_menu_default_p2_is_steve_jobz()
 	await _test_character_profile_surface_in_menu_and_hud()
 	await _test_main_scene_vs_mode_local_control_flow()
 	await _test_main_scene_cpu_mode_menu_difficulty()
@@ -529,6 +531,219 @@ func _test_menu_selection_session_flow() -> void:
 	if is_instance_valid(match_node):
 		match_node.queue_free()
 	await process_frame
+
+func _test_menu_default_p2_is_steve_jobz() -> void:
+	var session_keys := PackedStringArray([
+		SessionKeysStore.MATCH_MODE,
+		SessionKeysStore.P2_CPU_DIFFICULTY,
+		SessionKeysStore.PLAYER_1_ID,
+		SessionKeysStore.PLAYER_2_ID,
+		SessionKeysStore.PLAYER_1_TABLE_PATH,
+		SessionKeysStore.PLAYER_2_TABLE_PATH,
+		SessionKeysStore.PLAYER_1_NAME,
+		SessionKeysStore.PLAYER_2_NAME,
+		SessionKeysStore.PLAYER_1_LOADOUT,
+		SessionKeysStore.PLAYER_2_LOADOUT,
+		SessionKeysStore.STORY_ROUND_INDEX
+	])
+	var menu_packed := load("res://scenes/Menu.tscn")
+	_assert_true(menu_packed is PackedScene, "menu scene loads for default p2 test")
+	if menu_packed is not PackedScene:
+		SessionStateStore.clear_keys(session_keys)
+		return
+	var menu_node := (menu_packed as PackedScene).instantiate()
+	get_root().add_child(menu_node)
+	await process_frame
+	await process_frame
+	_assert_true(str(menu_node.call("_get_selected_character_id", "p1")) == "elon_mvsk", "default menu keeps p1 on elon_mvsk")
+	_assert_true(str(menu_node.call("_get_selected_character_id", "p2")) == "steve_jobz", "default menu sets p2 to steve_jobz")
+	var p2_option := menu_node.get_node_or_null("CenterPanel/P2CharacterOption")
+	var options_value: Variant = menu_node.get("character_options")
+	var roster: Array = []
+	if typeof(options_value) == TYPE_ARRAY:
+		roster.assign(options_value)
+	var item_count := -1
+	if p2_option is OptionButton:
+		item_count = (p2_option as OptionButton).item_count
+	_assert_true(p2_option is OptionButton and item_count == roster.size(), "p2 character option lists the full catalog")
+	var steve_index := -1
+	if p2_option is OptionButton:
+		for index in roster.size():
+			var entry: Variant = roster[index]
+			var character_id := ""
+			if typeof(entry) == TYPE_DICTIONARY:
+				character_id = str((entry as Dictionary).get("id", "")).strip_edges()
+			if character_id == "steve_jobz":
+				steve_index = index
+			(p2_option as OptionButton).select(index)
+			menu_node.call("_on_p2_character_option_selected", index)
+			menu_node.call("_store_character_selection", "vs")
+			var stored_id := str(SessionStateStore.get_value(SessionKeysStore.PLAYER_2_ID, "")).strip_edges()
+			_assert_true(stored_id == character_id, "p2 dropdown stores %s" % character_id)
+		_assert_true(steve_index >= 0, "catalog includes steve_jobz")
+		if steve_index >= 0:
+			(p2_option as OptionButton).select(steve_index)
+			menu_node.call("_on_p2_character_option_selected", steve_index)
+			menu_node.call("_store_character_selection", "vs")
+	if is_instance_valid(menu_node):
+		menu_node.queue_free()
+	await process_frame
+
+	var match_packed := load("res://scenes/Main.tscn")
+	_assert_true(match_packed is PackedScene, "main scene loads for default local versus")
+	if match_packed is PackedScene:
+		var match_node := (match_packed as PackedScene).instantiate()
+		get_root().add_child(match_node)
+		await process_frame
+		await process_frame
+		var selected_ids_value: Variant = match_node.get("selected_character_ids")
+		_assert_true(typeof(selected_ids_value) == TYPE_DICTIONARY, "default versus exposes selected character ids")
+		if typeof(selected_ids_value) == TYPE_DICTIONARY:
+			var selected_ids := selected_ids_value as Dictionary
+			_assert_true(str(selected_ids.get("p1", "")).strip_edges() == "elon_mvsk", "default versus spawns p1 elon_mvsk")
+			_assert_true(str(selected_ids.get("p2", "")).strip_edges() == "steve_jobz", "default versus spawns p2 steve_jobz")
+		var versus_p1 := match_node.get_node_or_null("Player1")
+		var versus_p2 := match_node.get_node_or_null("Player2")
+		_assert_true(versus_p1 != null and versus_p2 != null, "default versus resolves both fighters")
+		if versus_p1 != null:
+			_assert_true(not bool(versus_p1.get("is_ai")), "default versus keeps p1 human")
+		if versus_p2 != null:
+			_assert_true(not bool(versus_p2.get("is_ai")), "default versus keeps p2 human")
+		if is_instance_valid(match_node):
+			match_node.queue_free()
+		await process_frame
+
+	var difficulties: Array[String] = ["easy", "normal", "hard"]
+	for difficulty in difficulties:
+		var cpu_menu_packed := load("res://scenes/Menu.tscn")
+		_assert_true(cpu_menu_packed is PackedScene, "menu scene loads for cpu difficulty %s" % difficulty)
+		if cpu_menu_packed is not PackedScene:
+			continue
+		var cpu_menu := (cpu_menu_packed as PackedScene).instantiate()
+		get_root().add_child(cpu_menu)
+		await process_frame
+		await process_frame
+		cpu_menu.set("cpu_difficulty_id", difficulty)
+		cpu_menu.call("_store_character_selection", "cpu")
+		if is_instance_valid(cpu_menu):
+			cpu_menu.queue_free()
+		await process_frame
+		var cpu_packed := load("res://scenes/Main.tscn")
+		_assert_true(cpu_packed is PackedScene, "main scene loads for default cpu %s" % difficulty)
+		if cpu_packed is not PackedScene:
+			continue
+		var cpu_match := (cpu_packed as PackedScene).instantiate()
+		get_root().add_child(cpu_match)
+		await process_frame
+		await process_frame
+		var cpu_ids_value: Variant = cpu_match.get("selected_character_ids")
+		_assert_true(typeof(cpu_ids_value) == TYPE_DICTIONARY, "cpu match exposes selected ids for %s" % difficulty)
+		if typeof(cpu_ids_value) == TYPE_DICTIONARY:
+			var cpu_ids := cpu_ids_value as Dictionary
+			_assert_true(str(cpu_ids.get("p2", "")).strip_edges() == "steve_jobz", "cpu match spawns steve_jobz for %s" % difficulty)
+		var cpu_p2 := cpu_match.get_node_or_null("Player2")
+		_assert_true(cpu_p2 != null, "cpu match resolves p2 for %s" % difficulty)
+		if cpu_p2 != null:
+			_assert_true(bool(cpu_p2.get("is_ai")), "cpu match sets p2 ai for %s" % difficulty)
+			_assert_true(str(cpu_p2.get("cpu_difficulty_id")) == difficulty, "cpu match uses %s difficulty" % difficulty)
+		if is_instance_valid(cpu_match):
+			cpu_match.queue_free()
+		await process_frame
+
+	var override_menu_packed := load("res://scenes/Menu.tscn")
+	_assert_true(override_menu_packed is PackedScene, "menu scene loads for p2 override")
+	if override_menu_packed is PackedScene:
+		var override_menu := (override_menu_packed as PackedScene).instantiate()
+		get_root().add_child(override_menu)
+		await process_frame
+		await process_frame
+		var override_option := override_menu.get_node_or_null("CenterPanel/P2CharacterOption")
+		var override_options_value: Variant = override_menu.get("character_options")
+		var mark_index := -1
+		if typeof(override_options_value) == TYPE_ARRAY:
+			var override_roster: Array = []
+			override_roster.assign(override_options_value)
+			for index in override_roster.size():
+				var entry: Variant = override_roster[index]
+				if typeof(entry) != TYPE_DICTIONARY:
+					continue
+				if str((entry as Dictionary).get("id", "")).strip_edges() == "mark_zuck":
+					mark_index = index
+					break
+		_assert_true(override_option is OptionButton and mark_index >= 0, "p2 override finds mark_zuck in the catalog")
+		if override_option is OptionButton and mark_index >= 0:
+			(override_option as OptionButton).select(mark_index)
+			override_menu.call("_on_p2_character_option_selected", mark_index)
+			override_menu.call("_store_character_selection", "vs")
+		if is_instance_valid(override_menu):
+			override_menu.queue_free()
+		await process_frame
+		var override_packed := load("res://scenes/Main.tscn")
+		_assert_true(override_packed is PackedScene, "main scene loads for chosen p2")
+		if override_packed is PackedScene:
+			var override_match := (override_packed as PackedScene).instantiate()
+			get_root().add_child(override_match)
+			await process_frame
+			await process_frame
+			var override_ids_value: Variant = override_match.get("selected_character_ids")
+			_assert_true(typeof(override_ids_value) == TYPE_DICTIONARY, "chosen p2 match exposes selected character ids")
+			if typeof(override_ids_value) == TYPE_DICTIONARY:
+				var override_ids := override_ids_value as Dictionary
+				_assert_true(str(override_ids.get("p2", "")).strip_edges() == "mark_zuck", "chosen p2 spawns mark_zuck")
+			var override_p2 := override_match.get_node_or_null("Player2")
+			_assert_true(override_p2 != null, "chosen p2 match resolves player2")
+			if override_p2 != null:
+				_assert_true(not bool(override_p2.get("is_ai")), "chosen p2 stays human in local versus")
+			if is_instance_valid(override_match):
+				override_match.queue_free()
+			await process_frame
+
+	var story_menu_packed := load("res://scenes/Menu.tscn")
+	_assert_true(story_menu_packed is PackedScene, "menu scene loads for story rival")
+	if story_menu_packed is PackedScene:
+		var story_menu := (story_menu_packed as PackedScene).instantiate()
+		get_root().add_child(story_menu)
+		await process_frame
+		await process_frame
+		story_menu.call("_store_character_selection", "story")
+		if is_instance_valid(story_menu):
+			story_menu.queue_free()
+		await process_frame
+		var story_packed := load("res://scenes/Story.tscn")
+		_assert_true(story_packed is PackedScene, "story scene loads for default rival")
+		if story_packed is PackedScene:
+			var story_node := (story_packed as PackedScene).instantiate()
+			get_root().add_child(story_node)
+			await process_frame
+			await process_frame
+			var story_ids_value: Variant = story_node.get("selected_character_ids")
+			_assert_true(typeof(story_ids_value) == TYPE_DICTIONARY, "story match exposes selected character ids")
+			var story_p1_id := ""
+			var story_p2_id := ""
+			if typeof(story_ids_value) == TYPE_DICTIONARY:
+				var story_ids := story_ids_value as Dictionary
+				story_p1_id = str(story_ids.get("p1", "")).strip_edges()
+				story_p2_id = str(story_ids.get("p2", "")).strip_edges()
+			_assert_true(story_p1_id == "elon_mvsk", "story keeps p1 on elon_mvsk")
+			var expected_rival := ""
+			for opponent_id in CharacterCatalogStore.STORY_OPPONENT_IDS:
+				var rival_id := str(opponent_id).strip_edges()
+				if rival_id != "" and rival_id != story_p1_id:
+					expected_rival = rival_id
+					break
+			_assert_true(expected_rival == "mark_zuck", "story ladder first rival is mark_zuck")
+			_assert_true(story_p2_id == expected_rival, "story spawns the ladder rival")
+			var story_p1 := story_node.get_node_or_null("Player1")
+			var story_p2 := story_node.get_node_or_null("Player2")
+			_assert_true(story_p1 != null and story_p2 != null, "story match resolves both fighters")
+			if story_p1 != null:
+				_assert_true(not bool(story_p1.get("is_ai")), "story keeps p1 human")
+			if story_p2 != null:
+				_assert_true(bool(story_p2.get("is_ai")), "story sets the rival as ai")
+			if is_instance_valid(story_node):
+				story_node.queue_free()
+			await process_frame
+	SessionStateStore.clear_keys(session_keys)
 
 func _test_character_profile_surface_in_menu_and_hud() -> void:
 	var menu_packed := load("res://scenes/Menu.tscn")
