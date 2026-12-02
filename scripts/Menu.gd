@@ -12,6 +12,7 @@ const LoadoutValidatorStore := preload("res://scripts/loadout/LoadoutValidator.g
 const VS_SCENE_PATH := "res://scenes/Main.tscn"
 const STORY_SCENE_PATH := "res://scenes/Story.tscn"
 const TRAINING_SCENE_PATH := "res://scenes/Training.tscn"
+const DEFAULT_P2_CHARACTER_ID := "steve_jobz"
 const MENU_BG_TEXTURE_PATH := "res://assets/sprites/ui/menu_bg.png"
 const MENU_CENTER_PANEL_TEXTURE_PATH := "res://assets/sprites/ui/menu_center_panel.png"
 const MENU_SUMMARY_PANEL_TEXTURE_PATH := "res://assets/sprites/ui/menu_summary_panel.png"
@@ -827,10 +828,11 @@ func _populate_character_options() -> void:
 		character_profile_cache.append(_build_character_profile(character))
 	if p1_character_option.item_count > 0:
 		p1_character_option.select(0)
-	if p2_character_option.item_count > 1:
-		p2_character_option.select(1)
-	elif p2_character_option.item_count > 0:
-		p2_character_option.select(0)
+	if p2_character_option.item_count > 0:
+		var p2_index := _character_option_index(DEFAULT_P2_CHARACTER_ID)
+		if p2_index < 0:
+			p2_index = 0
+		p2_character_option.select(p2_index)
 	_refresh_character_profile_preview()
 
 func _initialize_loadout_presets() -> void:
@@ -1339,6 +1341,13 @@ func _resolve_loadout_preset_label(character_id: String, preset: Dictionary) -> 
 	var total_cost := int(validation.get("total_cost", 0))
 	var budget_cap := int(validation.get("budget_cap", LoadoutCatalogStore.get_budget_cap()))
 	return "%s: %s (%d/%d)" % [preset_prefix, name, total_cost, budget_cap]
+
+func _character_option_index(character_id: String) -> int:
+	var wanted := character_id.strip_edges()
+	for index in character_options.size():
+		if str(character_options[index].get("id", "")).strip_edges() == wanted:
+			return index
+	return -1
 
 func _get_selected_character_id(player_key: String) -> String:
 	if character_options.is_empty():
