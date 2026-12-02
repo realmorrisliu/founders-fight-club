@@ -12,6 +12,9 @@ The menu picks a control style, then a route. A fresh profile asks for Modern or
 
 - Launch the game. The first screen that accepts a click is the control overlay: Modern or Classic.
 - Then choose a route. The route buttons are Story (Auto Rival), Local VS, Versus CPU, and Training Mode, in that order, plus Guided Start (Recommended). Easy, Normal, and Hard choose the Versus CPU difficulty.
+- Leave both fighter dropdowns untouched. P1 is Elon Mvsk and P2 is Steve Jobz.
+- Local VS, Versus CPU, and Training store `elon_mvsk` and `steve_jobz`.
+- Story stores that same pair. The match then fields the ladder rival in `story.md`.
 - A fresh profile disables Local VS, Versus CPU, Easy, Normal, Hard, Story (Auto Rival), Training Mode, and Guided Start until Modern or Classic is chosen.
 - Choose Advanced Setup, then Control Style, to switch Modern and Classic.
 
@@ -26,6 +29,7 @@ Preconditions:
 - **Choose Modern.** Run `bash scripts/ffc.sh ui --press first-launch-modern --out /tmp/ffc-menu-modern.json`. The step `button_text_before` is `Modern`. `scene` stays `Menu`.
 - **Toggle control style.** Run `bash scripts/ffc.sh ui --press first-launch-modern --press advanced --press control-style --out /tmp/ffc-menu-style.json`. Steps show `Advanced Setup` becoming `Hide Advanced`, then `Control Style: Modern` becoming `Control Style: Classic`.
 - **Route buttons.** After Modern, the route order is Story, Local VS, Versus CPU, then Training. Those presses are in `versus-cpu.md`, `story.md`, and `training.md`. Easy, Normal, and Hard are `cpu-easy`, `cpu-normal`, and `cpu-hard` in `versus-cpu.md`. The fresh-profile overlay disables those buttons too.
+- **Default fighters.** The Local VS and Versus CPU commands in `versus-cpu.md` leave the dropdowns untouched. `p1_character` is `elon_mvsk` and `p2_character` is `steve_jobz`.
 - **Chinese menu.** Run `bash scripts/ffc.sh ui --press first-launch-modern --press advanced --press lang-zh --press advanced --out /tmp/ffc-menu-zh.json`. The `lang-zh` step has `button_text_before` `Chinese` and `button_text_after` `中文`. The last step has `button_text_before` `收起高级`. `scene` stays `Menu`.
 
 ## Gotchas

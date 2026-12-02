@@ -15,7 +15,7 @@ Local VS starts a stock match between two human fighters. Versus CPU starts that
 
 ## How to get to it (user POV)
 
-- On a fresh profile, choose Modern or Classic, then choose Local VS. The press id is `versus`. Both fighters are human.
+- On a fresh profile, choose Modern or Classic, then choose Local VS. The press id is `versus`. Both fighters are human. With the dropdowns untouched, P1 is Elon Mvsk and P2 is Steve Jobz.
 - Choose Versus CPU for a human versus the CPU on the versus stage. The button sits under Local VS. Training is under Versus CPU. The press id is `versus-cpu`. P2 is the CPU. Press `cpu-easy`, `cpu-normal`, or `cpu-hard` before that to set the difficulty. The default is normal.
 - Keyboard: both styles move P1 with WASD. Modern binds J/K/I/U/L/H. Classic binds J/K/L/U/I and blocks by holding back. P2 uses the second keyboard layout. Those keys are not how this harness injects input. The harness presses the named actions directly.
 - Easy, normal, and hard are also `--p1-cpu-difficulty` and `--p2-cpu-difficulty` on a scripted run. Omitting those flags leaves normal.
@@ -27,8 +27,8 @@ Preconditions:
 - `bash scripts/ffc.sh doctor` prints `ok=1`.
 - Evidence paths are outside `.ffc-home/`.
 
-- **Open versus.** Choose Modern, then Local VS. Run `bash scripts/ffc.sh ui --press first-launch-modern --press versus --out /tmp/ffc-versus-ui.json`. The second step uses press id `versus` and its visible text is `Local VS`. `scene` is `Main`, `match_mode` is `vs`, and both `p1_is_ai` and `p2_is_ai` are false.
-- **Versus CPU.** Choose Modern, then Versus CPU. Run `bash scripts/ffc.sh ui --press first-launch-modern --press versus-cpu --out /tmp/ffc-versus-cpu-ui.json`. The second step uses press id `versus-cpu` and its visible text is `Versus CPU`. `scene` is `Main`, `match_mode` is `cpu`, `p1_is_ai` is false, `p2_is_ai` is true, `p2_cpu_difficulty` is `normal`, `stocks` is 3, and `timer_enabled` is true.
+- **Open versus.** Choose Modern, then Local VS. Run `bash scripts/ffc.sh ui --press first-launch-modern --press versus --out /tmp/ffc-versus-ui.json`. The second step uses press id `versus` and its visible text is `Local VS`. `scene` is `Main`, `match_mode` is `vs`, and both `p1_is_ai` and `p2_is_ai` are false. `p1_character` is `elon_mvsk` and `p2_character` is `steve_jobz`.
+- **Versus CPU.** Choose Modern, then Versus CPU. Run `bash scripts/ffc.sh ui --press first-launch-modern --press versus-cpu --out /tmp/ffc-versus-cpu-ui.json`. The second step uses press id `versus-cpu` and its visible text is `Versus CPU`. `scene` is `Main`, `match_mode` is `cpu`, `p1_is_ai` is false, `p2_is_ai` is true, `p2_cpu_difficulty` is `normal`, `stocks` is 3, and `timer_enabled` is true. `p1_character` is `elon_mvsk` and `p2_character` is `steve_jobz`.
 - **Menu difficulty.** Run that command with `--press cpu-easy`, `--press cpu-normal`, or `--press cpu-hard` before `--press versus-cpu`. `p2_cpu_difficulty` matches that press. The difficulty button text is `Easy`, `Normal`, or `Hard`, and the button is not disabled.
 - **Script a walk.** Run `bash scripts/ffc.sh run --seed 7 --mode local --frames 40 --p1 elon_mvsk --p2 mark_zuck --input scripts/driver/examples/walk-right.json --out /tmp/ffc-walk.jsonl`. P2 `x` increases across frames and `on_floor` becomes true after the opening fall.
 - **CPU approaches and attacks.** Run `bash scripts/ffc.sh run --seed 8 --mode cpu --frames 240 --p1 elon_mvsk --p2 mark_zuck --setup-p1-x 400 --setup-p1-y 300 --setup-p2-x 460 --setup-p2-y 300 --p1-control script --p2-control cpu --input scripts/driver/examples/cpu-punish.json --out /tmp/ffc-cpu.jsonl`. P2 `is_ai` is true. Frame 0 has P2 `state` `attack` at `x` 460.0. Frame 168 has P2 `state` `attack` at `x` 281.3.
