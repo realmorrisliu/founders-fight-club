@@ -45,7 +45,7 @@ Preconditions:
 
 - `mode cpu` is the AI brain on the versus scene. It is not what the Local VS button (`versus`) does. A log with `p2_is_ai` false does not prove the CPU.
 - Story runs this same brain. Seed 11 story frame 0 has P2 `character` `mark_zuck` and `is_ai` true, so the story replay hash moves when the brain moves. Heavy, training, pause, and restart do not run it.
-- A shield or dodge arrives after the reaction delay. A short light can finish its active frames first. Seed 4 shows a dodge on the recovery of that light, at frame 125.
+- A shield or dodge arrives after the reaction delay. A short light can finish its active frames first. Seed 4 shows a dodge on the recovery of the heavy, at frame 125.
 - An air dodge that is still running inside the ledge-grab box ends so the grab can happen. A spawn at `y` 480 used to fall through that box and lose the stock.
 - A CPU dropped under the stage jumps toward the lip and air-dodges inward. Do not read an old log that loses the stock as this brain.
 - The CPU will not dash or lunge off the lip on its own. An outward dash that would end past the lip is cancelled.
