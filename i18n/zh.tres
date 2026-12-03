@@ -242,7 +242,7 @@ messages = {
 "RESULT_RESTART_HINT": "\n按 R 或点击重新开始",
 "RESULT_STORY_NEXT_HINT": "\n下一位对手即将登场...",
 "RESULT_STORY_CLEAR_HINT": "\n剧情通关！按重新开始可再战",
-"RESULT_STORY_FAIL_HINT": "\n剧情失败。按重新开始可重试",
+"RESULT_STORY_FAIL_HINT": "\n剧情失败。再战可重试",
 "PAUSE_TITLE": "已暂停",
 "PAUSE_RESUME": "继续",
 "PAUSE_RESTART": "重新开始",
