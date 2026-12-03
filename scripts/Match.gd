@@ -2563,17 +2563,18 @@ func _refresh_result_text() -> void:
 	if match_result_key == "":
 		hud.set_result("")
 		return
-	var show_actions := not story_mode_active and not training_scene_enabled
+	var story_player_lost := story_mode_active and match_result_key != "p1_win"
+	var show_actions := (not story_mode_active or story_player_lost) and not training_scene_enabled
 	var result_text_key: String = RESULT_TO_TEXT_KEY.get(match_result_key, "")
 	if result_text_key == "":
 		hud.set_result(match_result_key, show_actions)
 		return
 	var hint_key := "RESULT_RESTART_HINT"
 	if story_mode_active:
-		if match_result_key == "p1_win":
-			hint_key = "RESULT_STORY_CLEAR_HINT" if story_round_index + 1 >= story_roster.size() else "RESULT_STORY_NEXT_HINT"
-		else:
+		if story_player_lost:
 			hint_key = "RESULT_STORY_FAIL_HINT"
+		else:
+			hint_key = "RESULT_STORY_CLEAR_HINT" if story_round_index + 1 >= story_roster.size() else "RESULT_STORY_NEXT_HINT"
 	hud.set_result(tr(result_text_key) + tr(hint_key), show_actions)
 
 func _record_onboarding_combat_event(attacker, target, attack_kind: String, is_block_event: bool) -> void:

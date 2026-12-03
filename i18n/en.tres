@@ -242,7 +242,7 @@ messages = {
 "RESULT_RESTART_HINT": "\nPress R or Restart to rematch",
 "RESULT_STORY_NEXT_HINT": "\nNext rival approaches...",
 "RESULT_STORY_CLEAR_HINT": "\nStory clear! Press Restart for encore",
-"RESULT_STORY_FAIL_HINT": "\nStory failed. Press Restart to retry",
+"RESULT_STORY_FAIL_HINT": "\nStory failed. Rematch to retry",
 "PAUSE_TITLE": "Paused",
 "PAUSE_RESUME": "Resume",
 "PAUSE_RESTART": "Restart",
