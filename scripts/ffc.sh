@@ -14,6 +14,7 @@ Usage:
 Options for run/replay:
   --seed N
   --mode local|cpu|story|training
+  --story-round N
   --stage grand_arena
   --p1 CHARACTER_ID --p2 CHARACTER_ID
   --p1-control script|cpu|idle

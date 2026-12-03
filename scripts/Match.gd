@@ -2563,8 +2563,9 @@ func _refresh_result_text() -> void:
 	if match_result_key == "":
 		hud.set_result("")
 		return
+	var story_ladder_continues := story_mode_active and match_result_key == "p1_win" and story_round_index + 1 < story_roster.size()
+	var show_actions := not story_ladder_continues and not training_scene_enabled
 	var story_player_lost := story_mode_active and match_result_key != "p1_win"
-	var show_actions := (not story_mode_active or story_player_lost) and not training_scene_enabled
 	var result_text_key: String = RESULT_TO_TEXT_KEY.get(match_result_key, "")
 	if result_text_key == "":
 		hud.set_result(match_result_key, show_actions)

@@ -4752,9 +4752,9 @@ func _test_versus_result_offers_rematch_and_menu() -> void:
 		if roster_value is Array:
 			roster_size = (roster_value as Array).size()
 		var round_index := int(story_node.get("story_round_index"))
-		if round_index + 1 < roster_size:
-			_assert_true(float(story_node.get("story_round_transition_time")) > 0.0, "a story win waits for the next rival")
-			_assert_true(story_label != null and story_label.text.contains("Next rival approaches..."), "a story win says the next rival approaches")
+		_assert_true(round_index + 1 < roster_size, "a story win at round 0 has a next rival")
+		_assert_true(float(story_node.get("story_round_transition_time")) > 0.0, "a story win waits for the next rival")
+		_assert_true(story_label != null and story_label.text.contains("Next rival approaches..."), "a story win says the next rival approaches")
 		if is_instance_valid(story_node):
 			story_node.queue_free()
 		await process_frame
@@ -4790,6 +4790,46 @@ func _test_versus_result_offers_rematch_and_menu() -> void:
 		TranslationServer.set_locale("en")
 		if is_instance_valid(story_loss):
 			story_loss.queue_free()
+		await process_frame
+	TranslationServer.set_locale("en")
+	SessionStateStore.clear_keys(PackedStringArray([
+		SessionKeysStore.MATCH_MODE,
+		SessionKeysStore.STORY_ROUND_INDEX
+	]))
+
+	SessionStateStore.set_value(SessionKeysStore.MATCH_MODE, "story")
+	SessionStateStore.set_value(SessionKeysStore.STORY_ROUND_INDEX, 99)
+	var story_clear_packed := load("res://scenes/Story.tscn")
+	_assert_true(story_clear_packed is PackedScene, "story scene loads for a story clear")
+	if story_clear_packed is PackedScene:
+		var story_clear := (story_clear_packed as PackedScene).instantiate()
+		get_root().add_child(story_clear)
+		await process_frame
+		await process_frame
+		await _spend_p2_last_stock(story_clear)
+		var clear_rematch := story_clear.get_node_or_null("Hud/ResultRematchButton") as Button
+		var clear_menu := story_clear.get_node_or_null("Hud/ResultMenuButton") as Button
+		var clear_pause := story_clear.get_node_or_null("Hud/PausePanel") as CanvasItem
+		var clear_label := story_clear.get_node_or_null("Hud/ResultLabel") as Label
+		_assert_true(clear_rematch != null and clear_rematch.visible and not clear_rematch.disabled, "a story clear shows an enabled rematch button")
+		_assert_true(clear_menu != null and clear_menu.visible and not clear_menu.disabled, "a story clear shows an enabled menu button")
+		_assert_true(clear_rematch != null and clear_rematch.text == "Rematch", "a story clear rematch reads Rematch")
+		_assert_true(clear_menu != null and clear_menu.text == "Back to Menu", "a story clear menu reads Back to Menu")
+		_assert_true(clear_pause != null and not clear_pause.visible, "a story clear leaves the pause panel hidden")
+		_assert_true(clear_label != null and clear_label.text.contains("Press Restart for encore"), "a story clear says press restart for encore")
+		_assert_true(float(story_clear.get("story_round_transition_time")) == 0.0, "a story clear does not advance to the next rival")
+		var clear_lang_zh := story_clear.get_node_or_null("Hud/PausePanel/LangZhButton") as Button
+		if clear_lang_zh != null:
+			clear_lang_zh.pressed.emit()
+		TranslationServer.set_locale("zh")
+		await process_frame
+		_assert_true(clear_label != null and clear_label.text.contains("剧情通关！按重新开始可再战"), "a story clear localizes the encore hint")
+		_assert_true(clear_rematch != null and clear_rematch.text == "再战", "a story clear rematch localizes to 再战")
+		_assert_true(clear_menu != null and clear_menu.text == "返回菜单", "a story clear menu localizes to 返回菜单")
+		_assert_true(clear_pause != null and not clear_pause.visible, "a story clear keeps the pause panel hidden after the language change")
+		TranslationServer.set_locale("en")
+		if is_instance_valid(story_clear):
+			story_clear.queue_free()
 		await process_frame
 	TranslationServer.set_locale("en")
 	SessionStateStore.clear_keys(PackedStringArray([
