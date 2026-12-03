@@ -1,6 +1,6 @@
 # Training mode
 
-Training opens a match with the round timer off and a dummy on the other side. Ring-outs reset the drill instead of spending a stock.
+Training opens a match with the round timer off and a dummy on the other side. Ring-outs reset the drill instead of spending a stock. The onboarding lesson skips that reset.
 
 ## Sub-features
 
@@ -26,5 +26,6 @@ Preconditions:
 
 - Training P2 is a dummy when its control stays idle. That is the default for `run --mode training`. `--p2-control cpu` turns the dummy off and sets `is_ai` true, so P2 chases and attacks. `mode cpu` loads the versus scene, not Training.
 - The drill id `duel_core` is the free-practice drill. It is not a second ruleset.
-- Stocks are still displayed. Leaving the stage in training resets the drill instead of ending a versus stock.
+- Stocks are still displayed. Leaving the stage resets the drill instead of spending a stock, except during the onboarding lesson.
+- A fresh Training button starts that lesson. During the lesson, the fighter stays outside and `stock_count` stays 3. `run --mode training` turns onboarding off, so that run still resets. `--onboarding true` with `--setup-p1-x -200` leaves P1 at `x` -200 and `stock_count` 3.
 - If a result banner were shown during training, the drawn chip would sit at x 470 to 850. The training panel stays at x 20 to 356. At the 1280-wide viewport those rectangles do not meet. Training does not show that banner today.
