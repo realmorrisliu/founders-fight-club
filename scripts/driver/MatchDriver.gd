@@ -355,7 +355,10 @@ func _apply_session(spec: Dictionary) -> void:
 	SessionStateStore.set_value(SessionKeysStore.MATCH_MODE, session_mode)
 	SessionStateStore.clear_keys(PackedStringArray([SessionKeysStore.P2_CPU_DIFFICULTY]))
 	if mode == "story":
-		SessionStateStore.set_value(SessionKeysStore.STORY_ROUND_INDEX, 0)
+		var story_round := 0
+		if spec.has("story_round"):
+			story_round = int(spec.get("story_round", 0))
+		SessionStateStore.set_value(SessionKeysStore.STORY_ROUND_INDEX, story_round)
 	else:
 		SessionStateStore.clear_keys(PackedStringArray([SessionKeysStore.STORY_ROUND_INDEX]))
 	_apply_character_session("p1", str(spec.get("p1", "")))

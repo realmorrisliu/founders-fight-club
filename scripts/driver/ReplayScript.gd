@@ -126,6 +126,11 @@ static func normalize(raw: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "character_style must be pixel"}
 	if style != "":
 		spec["character_style"] = style
+	if raw.has("story_round"):
+		var story_round := _non_negative_int(raw.get("story_round"))
+		if story_round < 0:
+			return {"ok": false, "error": "story_round must be a non-negative integer"}
+		spec["story_round"] = story_round
 	return {"ok": true, "spec": spec}
 
 static func merge_input_file(spec_raw: Dictionary, path: String) -> Dictionary:
@@ -249,6 +254,21 @@ static func _parse_setup(value: Variant) -> Dictionary:
 				side_setup[key] = float(side_raw.get(key, 0.0))
 		setup[side] = side_setup
 	return {"ok": true, "setup": setup}
+
+static func _non_negative_int(value: Variant) -> int:
+	match typeof(value):
+		TYPE_INT:
+			return int(value)
+		TYPE_FLOAT:
+			var number := float(value)
+			if number != floor(number):
+				return -1
+			return int(number)
+		_:
+			var text := str(value).strip_edges()
+			if text.is_valid_int():
+				return int(text)
+	return -1
 
 static func _as_int(value: Variant, fallback: int) -> int:
 	match typeof(value):

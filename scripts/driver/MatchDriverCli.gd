@@ -331,6 +331,9 @@ func _parse_run_args(args: PackedStringArray) -> Dictionary:
 			"--mode":
 				raw["mode"] = value
 				index += 2
+			"--story-round":
+				raw["story_round"] = value
+				index += 2
 			"--stage":
 				raw["stage"] = value
 				index += 2
@@ -439,13 +442,15 @@ func _overlay_replay(path: String, args: PackedStringArray) -> Dictionary:
 		if arg == "--replay" or arg == "--input" or arg == "--out" or arg == "--screenshot-dir" or arg == "--result-out" or arg == "--click":
 			index += 2
 			continue
-		if arg == "--screenshots" or arg.begins_with("--setup-") or arg in ["--seed", "--mode", "--stage", "--frames", "--p1", "--p2", "--p1-control", "--p2-control", "--p1-cpu-difficulty", "--p2-cpu-difficulty", "--stocks", "--timer-enabled", "--timer-seconds", "--onboarding", "--control-preset", "--character-style"]:
+		if arg == "--screenshots" or arg.begins_with("--setup-") or arg in ["--seed", "--mode", "--story-round", "--stage", "--frames", "--p1", "--p2", "--p1-control", "--p2-control", "--p1-cpu-difficulty", "--p2-cpu-difficulty", "--stocks", "--timer-enabled", "--timer-seconds", "--onboarding", "--control-preset", "--character-style"]:
 			var value := str(args[index + 1]) if index + 1 < args.size() else ""
 			match arg:
 				"--seed":
 					raw["seed"] = value
 				"--mode":
 					raw["mode"] = value
+				"--story-round":
+					raw["story_round"] = value
 				"--stage":
 					raw["stage"] = value
 				"--frames":
@@ -572,7 +577,7 @@ func _slice(args: PackedStringArray, start: int) -> PackedStringArray:
 func _print_help() -> void:
 	print("Usage:")
 	print("  ffc.sh doctor")
-	print("  ffc.sh run --frames N --out states.jsonl [--seed N] [--mode local|cpu|story|training] [--p1-cpu-difficulty easy|normal|hard] [--p2-cpu-difficulty easy|normal|hard]")
+	print("  ffc.sh run --frames N --out states.jsonl [--seed N] [--mode local|cpu|story|training] [--story-round N] [--p1-cpu-difficulty easy|normal|hard] [--p2-cpu-difficulty easy|normal|hard]")
 	print("  ffc.sh replay --replay match.json --out states.jsonl")
 	print("  ffc.sh ui --press first-launch-modern --press story --out ui.json")
 	print("  ffc.sh hash states.jsonl")
