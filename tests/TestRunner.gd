@@ -4816,14 +4816,14 @@ func _test_versus_result_offers_rematch_and_menu() -> void:
 		_assert_true(clear_rematch != null and clear_rematch.text == "Rematch", "a story clear rematch reads Rematch")
 		_assert_true(clear_menu != null and clear_menu.text == "Back to Menu", "a story clear menu reads Back to Menu")
 		_assert_true(clear_pause != null and not clear_pause.visible, "a story clear leaves the pause panel hidden")
-		_assert_true(clear_label != null and clear_label.text.contains("Press Restart for encore"), "a story clear says press restart for encore")
+		_assert_true(clear_label != null and clear_label.text.contains("Story clear! Rematch for encore"), "a story clear says rematch for encore")
 		_assert_true(float(story_clear.get("story_round_transition_time")) == 0.0, "a story clear does not advance to the next rival")
 		var clear_lang_zh := story_clear.get_node_or_null("Hud/PausePanel/LangZhButton") as Button
 		if clear_lang_zh != null:
 			clear_lang_zh.pressed.emit()
 		TranslationServer.set_locale("zh")
 		await process_frame
-		_assert_true(clear_label != null and clear_label.text.contains("剧情通关！按重新开始可再战"), "a story clear localizes the encore hint")
+		_assert_true(clear_label != null and clear_label.text.contains("剧情通关！再战可再来一局"), "a story clear localizes the encore hint")
 		_assert_true(clear_rematch != null and clear_rematch.text == "再战", "a story clear rematch localizes to 再战")
 		_assert_true(clear_menu != null and clear_menu.text == "返回菜单", "a story clear menu localizes to 返回菜单")
 		_assert_true(clear_pause != null and not clear_pause.visible, "a story clear keeps the pause panel hidden after the language change")
